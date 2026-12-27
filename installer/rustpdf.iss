@@ -1,7 +1,7 @@
 ; Inno Setup Script for RustPDF — Offline PDF Studio
 #define MyAppName "RustPDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.3.0"
+  #define MyAppVersion "0.3.1"
 #endif
 #define MyAppPublisher "RustPDF Open Source"
 #define MyAppExeName "rustpdf.exe"
@@ -45,7 +45,7 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "RustPDF.Document"; ValueData: ""; Flags: uninsdeletevalue; Tasks: pdfassoc
 Root: HKA; Subkey: "Software\Classes\RustPDF.Document"; ValueType: string; ValueData: "PDF Document (RustPDF)"; Flags: uninsdeletekey; Tasks: pdfassoc
 Root: HKA; Subkey: "Software\Classes\RustPDF.Document\DefaultIcon"; ValueType: string; ValueData: "{app}\rustpdf.ico"; Tasks: pdfassoc
-Root: HKA; Subkey: "Software\Classes\RustPDF.Document\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Tasks: pdfassoc
+Root: HKA; Subkey: "Software\Classes\RustPDF.Document\shell\open\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" --view ""%1"""; Tasks: pdfassoc
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent

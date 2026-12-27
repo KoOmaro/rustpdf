@@ -1,4 +1,4 @@
-use crate::icons::{self, IconKind, UiIcon};
+use crate::icons::{self, UiIcon};
 use crate::pdf_engine::Bookmark;
 use crate::pdf_preview::{PdfSession, RenderedPage};
 use crate::theme::{self, SP_12, SP_16, SP_24, SP_32, SP_4, SP_8};
@@ -13,7 +13,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 
 const RENDER_WIDTH_BUCKET: u32 = 128;
 const MIN_RENDER_WIDTH: u32 = 128;
-const MAX_RENDER_WIDTH: u32 = 2048;
+const MAX_RENDER_WIDTH: u32 = 3072;
 const MAX_PAGE_CACHE: usize = 6;
 const MAX_THUMB_CACHE: usize = 80;
 const MAX_PAGE_INFLIGHT: usize = 4;
@@ -24,7 +24,7 @@ const THUMB_DISPLAY_W: f32 = 112.0;
 const THUMB_DISPLAY_H: f32 = 112.0;
 const PAGE_LABEL_H: f32 = 20.0;
 const PAGE_GAP: f32 = 20.0;
-const PAGE_PAD: f32 = 24.0;
+const PAGE_PAD: f32 = 4.0;
 const MIN_ZOOM: f32 = 0.10;
 const MAX_ZOOM: f32 = 4.0;
 const ZOOM_STEP: f32 = 1.2;
@@ -149,7 +149,7 @@ impl Default for ViewerState {
             current_page: 0,
             page_input: "1".to_string(),
             page_input_has_focus: false,
-            sidebar_open: true,
+            sidebar_open: false,
             sidebar_tab: SidebarTab::Thumbnails,
             fullscreen: false,
             scroll_to_page: None,
@@ -290,6 +290,12 @@ fn rotate_page(rp: RenderedPage, rotation: u16) -> RenderedPage {
         height: out_h,
         rgba: out,
     }
+}
+
+// Render before rotation. Oversample small text and limit both texture axes.
+fn source_render_width((w, h): (f32, f32), scale: f32, ppp: f32) -> u32 {
+    let width = quantize_render_width(w * scale, ppp * 1.5);
+    width.min((4096.0 * w / h.max(1.0)).floor().max(1.0) as u32)
 }
 
 pub(crate) fn quantize_render_width(display_w: f32, pixels_per_point: f32) -> u32 {
@@ -838,7 +844,7 @@ impl ViewerState {
             });
     }
 
-    fn toolbar_ui(&mut self, ui: &mut egui::Ui) {
+    fn toolbar_ui(&mut self, ui: &mut egui::Ui, navigation: impl FnOnce(&mut egui::Ui)) {
         let t = theme::tokens(ui.ctx());
         let total = self.total_pages;
         let zoom_mode = self.zoom_mode;
@@ -849,13 +855,14 @@ impl ViewerState {
             .stroke(t.hairline())
             .corner_radius(CornerRadius::same(theme::RADIUS_CARD))
             .shadow(t.shadow_soft())
-            .inner_margin(Margin::same(SP_8 as i8))
+            .inner_margin(Margin::same(4))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing.x = SP_8;
+                    ui.spacing_mut().item_spacing.x = SP_4;
                     ui.spacing_mut().item_spacing.y = SP_4;
 
+                    navigation(ui);
                     let can_prev = self.current_page > 0;
                     if ui_kit::secondary_button(ui, "Prev", can_prev).clicked() {
                         self.jump_to_page(self.current_page.saturating_sub(1));
@@ -930,6 +937,15 @@ impl ViewerState {
                         .clicked()
                     {
                         self.toggle_fullscreen(ui.ctx());
+                    }
+                    if ui.available_width() > 90.0 {
+                        if let Some(name) = self.path().and_then(|p| p.file_name()) {
+                            let name = name.to_string_lossy();
+                            let shown = ui_kit::ellipsize_px(ui, &name, &theme::font_caption(), ui.available_width() - SP_8);
+                            ui.label(theme::type_caption(shown, t)).on_hover_text(format!(
+                                "{} · {}", name, crate::pdf_engine::format_bytes(self.file_size)
+                            ));
+                        }
                     }
                 });
             });
@@ -1253,7 +1269,7 @@ impl ViewerState {
         let generation = self.generation;
         let ppp = ui.ctx().pixels_per_point().max(0.5);
         let pad = PAGE_PAD;
-        let label_h = PAGE_LABEL_H;
+        let label_h = if sizes.len() == 1 { 0.0 } else { PAGE_LABEL_H };
         let gap = PAGE_GAP;
         let scroll_allowance = 18.0_f32;
         let content_w = (width - scroll_allowance).max(160.0);
@@ -1270,7 +1286,11 @@ impl ViewerState {
         let mut best_dist = f32::MAX;
         let suppress_detect = self.suppress_detect_frames > 0;
 
-        egui::ScrollArea::vertical()
+        // Keep the whole page reachable when custom zoom exceeds the viewport.
+        let content_w = sizes.iter().fold(content_w, |w, &size| {
+            w.max(rotated_dims(size, rotation).0 * scale)
+        });
+        egui::ScrollArea::both()
             .id_salt(("viewer_pages_scroll", generation))
             .max_height(height)
             .auto_shrink([false, false])
@@ -1308,16 +1328,16 @@ impl ViewerState {
 
                     let clip = ui.clip_rect();
                     if clip.expand(500.0).intersects(page_rect) {
-                        let painter = ui.painter();
-                        painter.text(
-                            Pos2::new(slot_rect.center().x, slot_rect.top() + label_h * 0.5),
-                            egui::Align2::CENTER_CENTER,
-                            format!("Page {}", page + 1),
-                            theme::font_micro(),
-                            t.text_muted,
-                        );
-
-                        let render_w = quantize_render_width(page_w, ppp);
+                        if label_h > 0.0 {
+                            ui.painter().text(
+                                Pos2::new(slot_rect.center().x, slot_rect.top() + label_h * 0.5),
+                                egui::Align2::CENTER_CENTER,
+                                format!("Page {}", page + 1),
+                                theme::font_micro(),
+                                t.text_muted,
+                            );
+                        }
+                        let render_w = source_render_width(size, scale, ppp);
                         let key = PageKey {
                             generation,
                             page,
@@ -1406,21 +1426,15 @@ impl ViewerState {
         }
     }
 
-    pub fn ui(&mut self, ui: &mut egui::Ui, allow_shortcuts: bool) {
+    pub fn ui(&mut self, ui: &mut egui::Ui, allow_shortcuts: bool, navigation: impl FnOnce(&mut egui::Ui)) {
         self.poll(ui.ctx());
         self.handle_shortcuts(ui.ctx(), allow_shortcuts);
-        let t = theme::tokens(ui.ctx());
-
-        if !self.fullscreen {
-            ui_kit::tool_header(
-                ui,
-                IconKind::View,
-                "View PDF",
-                "Read the active PDF with continuous scrolling, zoom, rotation, and table of contents.",
-            );
-            ui.add_space(SP_12);
+        let ready = self.path.is_some() && !self.loading && !self.page_sizes.is_empty() && self.error.is_none();
+        if ready {
+            self.toolbar_ui(ui, navigation);
+        } else {
+            ui.horizontal(navigation);
         }
-
         let viewer_h = ui.available_height().max(240.0);
 
         if self.path.is_none() {
@@ -1435,31 +1449,6 @@ impl ViewerState {
             self.error_state_ui(ui, viewer_h);
             return;
         }
-
-        self.toolbar_ui(ui);
-        ui.add_space(SP_8);
-
-        let fname = self
-            .path
-            .as_ref()
-            .and_then(|p| p.file_name())
-            .and_then(|s| s.to_str())
-            .unwrap_or("document.pdf")
-            .to_string();
-        let info = format!(
-            "{}  \u{2022}  {} page{}  \u{2022}  {}",
-            fname,
-            self.total_pages,
-            if self.total_pages == 1 { "" } else { "s" },
-            if self.file_size > 0 {
-                crate::pdf_engine::format_bytes(self.file_size)
-            } else {
-                "\u{2014}".to_string()
-            }
-        );
-        let shown = ui_kit::ellipsize_px(ui, &info, &theme::font_caption(), ui.available_width());
-        ui.label(theme::type_caption(shown, t)).on_hover_text(info);
-        ui.add_space(SP_8);
 
         // The pages area fills the remaining viewport so the continuous page
         // scroll stays inside the viewer without an outer scroll competing.
@@ -1494,6 +1483,13 @@ impl ViewerState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reading_resolution_accounts_for_dpi_and_limits_tall_pages() {
+        assert_eq!(source_render_width((800.0, 1000.0), 1.0, 1.5), 1920);
+        assert_eq!(source_render_width((800.0, 1000.0), 2.0, 2.0), 3072);
+        assert_eq!(source_render_width((400.0, 1600.0), 3.0, 2.0), 1024);
+    }
 
     #[test]
     fn quantization_buckets_and_clamps() {
