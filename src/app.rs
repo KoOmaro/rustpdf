@@ -3539,10 +3539,11 @@ impl eframe::App for RustPdfApp {
         if self.active_tool != Tool::View && self.viewer.is_fullscreen() {
             self.viewer.set_fullscreen(false, ctx);
         }
-        let viewer_fullscreen = self.active_tool == Tool::View && self.viewer.is_fullscreen();
+        let reading = self.active_tool == Tool::View
+            && (self.single_pdf.is_some() || self.viewer.path().is_some() || self.viewer.is_fullscreen());
 
         // 1. Studio top bar with centered search and aligned utility controls
-        if !viewer_fullscreen {
+        if !reading {
         egui::TopBottomPanel::top("top_bar").show_separator_line(false)
             .exact_height(theme::TOPBAR_H)
             .frame(
@@ -3687,7 +3688,7 @@ impl eframe::App for RustPdfApp {
         }
 
         // 3. Left navigation rail with clear active states and equal row heights
-        if !viewer_fullscreen {
+        if !reading {
         let compact_sidebar = ctx.screen_rect().width() < 1040.0;
             let sidebar_w = if compact_sidebar {
                 theme::SIDEBAR_RAIL_W
@@ -3912,12 +3913,12 @@ impl eframe::App for RustPdfApp {
         // 4. Main workspace canvas with responsive page padding
         egui::CentralPanel::default()
             .frame(Frame::new().fill(t.bg_app).inner_margin(Margin::symmetric(
-                if ctx.screen_rect().width() < 1120.0 {
+                if reading { 6 } else if ctx.screen_rect().width() < 1120.0 {
                     SP_16 as i8
                 } else {
                     SP_32 as i8
                 },
-                SP_28 as i8,
+                if reading { 4 } else { SP_28 as i8 },
             )))
             .show(ctx, |ui| {
                 if self.active_tool == Tool::View {
@@ -8879,7 +8880,21 @@ impl RustPdfApp {
             && self.pending_overwrite.is_none()
             && self.pending_clear_queue.is_none()
             && self.password_prompt_path.is_none();
-        self.viewer.ui(ui, allow_shortcuts);
+        let mut tools = false;
+        let mut open = false;
+        self.viewer.ui(ui, allow_shortcuts, |ui| {
+            tools = ui_kit::ghost_button(ui, "Tools", false, true)
+                .on_hover_text("Back to all PDF tools").clicked();
+            open = ui_kit::ghost_button(ui, "Open", false, true)
+                .on_hover_text("Open another PDF (Ctrl+O)").clicked();
+            ui.separator();
+        });
+        if tools {
+            self.viewer.set_fullscreen(false, ui.ctx());
+            self.navigate_to(Tool::Home);
+        } else if open {
+            self.pick_single_pdf_async();
+        }
     }
 
     fn ui_pdf_to_text(&mut self, ui: &mut egui::Ui) {
