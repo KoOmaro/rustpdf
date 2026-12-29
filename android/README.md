@@ -1,3 +1,5 @@
+> [Android 0.6.0 guide and build instructions](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.0/android/README.md) · [Download the signed APK](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.0/RustPDF-0.6.0-universal.apk). The instructions below describe the older source on this branch.
+
 # RustPDF Android 0.5.4
 
 Android 8 (API 26) and later. The universal APK supports ARM64, ARMv7, x86 and x86-64 and updates earlier signed releases. Debug builds use a separate application ID.
