@@ -6,7 +6,7 @@
 <title>RustPDF — Offline PDF tools for Android, Windows and Linux</title>
 <meta name="description" content="Organize, merge, compress and convert PDFs locally with 30 free, open-source tools for Android, Windows and Linux.">
 <link rel="icon" href="images/rustpdf.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header><a class="brand" href="./"><img src="images/rustpdf.png" width="34" height="34" alt="">RustPDF</a>
@@ -69,16 +69,27 @@
 </div>
 <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.3">Full release notes ↗</a>
 </section>
-<section id="screenshots" class="tour" aria-label="RustPDF v0.2.0 screenshots">
-<div class="switch" role="group" aria-label="Choose a screenshot" hidden>
-<button aria-pressed="true" data-shot="organize" data-description="Original page 3 moved to position 2 beside a large preview, with Save and Save as copy controls.">Organize</button>
+<section id="screenshots" class="tour" aria-label="RustPDF for Windows v0.3.3 screenshots">
+<div class="gallery-controls" hidden>
+<div class="switch" role="group" aria-label="Choose a screenshot">
+<button aria-pressed="true" data-shot="home" data-description="Find a tool from the Home screen or open a PDF.">Home</button>
 <button aria-pressed="false" data-shot="view" data-description="Use the thumbnail sidebar to jump between pages, then fit the page to the window or zoom in.">Viewer</button>
+<button aria-pressed="false" data-shot="organize" data-description="Reorder page thumbnails beside a large preview in Organize PDFs.">Organize</button>
 <button aria-pressed="false" data-shot="export" data-description="Preview pages and choose PNG or JPG and an export resolution.">PDF to Images</button>
 <button aria-pressed="false" data-shot="compress" data-description="Compare compression settings alongside the page preview.">Compress</button>
-<button aria-pressed="false" data-shot="home" data-description="Find a tool from the Home screen or open a PDF.">Home</button>
 </div>
-<a id="full" href="images/organize.png?v=0.2.0" target="_blank" rel="noopener"><img id="shot" src="images/organize.png?v=0.2.0" width="1800" height="1080" alt="Original page 3 moved to position 2 beside a large preview, with Save and Save as copy controls."></a>
-<p id="shot-caption" aria-live="polite">Original page 3 moved to position 2 beside a large preview, with Save and Save as copy controls.</p>
+<div class="switch themes" role="group" aria-label="Screenshot theme">
+<button data-mode="light" aria-pressed="true" aria-label="Light mode" title="Light mode">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+</button>
+<button data-mode="dark" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+</button>
+</div>
+</div>
+<a id="full" href="images/windows/home-light.png" target="_blank" rel="noopener">
+<span class="preview"><img id="shot" src="images/windows/home-light.png" width="1320" height="820" alt="RustPDF Home in light mode with quick actions and the tool library."></span>
+</a>
 </section>
 <section id="tools"><div class="eyebrow">Inside RustPDF</div><h2>30 tools. One workspace.</h2>
 <div class="grid"><article style="--color:#5845d1;--tint:#efedff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3h18v18H3zM3 9h18M10 9v12"/></svg><h3>Organize & split</h3><ul><li>View PDF</li><li>Organize PDFs</li><li>Merge PDF</li><li>Split PDF</li><li>Extract PDF Pages</li><li>Remove PDF Pages</li><li>Sort PDF Pages</li><li>Rotate PDF Pages</li><li>Pages per Sheet</li></ul></article>
@@ -138,18 +149,5 @@ tar -xzf RustPDF-linux-x64.tar.gz -C RustPDF
 </dialog>
 <script defer src="release.js?v=12"></script>
 <footer>RustPDF · MIT license <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.3">Release notes ↗</a><a href="https://github.com/badgujarkunal93-blip/rustpdf/issues">Report an issue ↗</a></footer>
-<script>
-const picker = document.querySelector('.switch');
-picker.hidden = false;
-picker.addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  for (const item of picker.children) item.setAttribute('aria-pressed', String(item === button));
-  const path = 'images/' + button.dataset.shot + '.png?v=0.2.0';
-  const image = document.querySelector('#shot');
-  image.src = path;
-  image.alt = button.dataset.description;
-  document.querySelector('#shot-caption').textContent = image.alt;
-  document.querySelector('#full').href = path;
-});
-</script></body></html>
+<script src="gallery.js?v=2"></script>
+</body></html>
