@@ -20,7 +20,6 @@ h1 span{background:linear-gradient(110deg,#324fd1,#7043da);background-clip:text;
 .switch{width:fit-content;margin-inline:auto;background:#ffffffc9;padding:5px;border-radius:32px;box-shadow:0 4px 24px #5146db12,inset 0 0 0 1px #5146db1f}
 #full{display:block;background:#ffffff80;padding:clamp(4px,.7vw,12px);border-radius:22px;box-shadow:0 24px 70px #29206820,inset 0 0 0 1px white}
 #shot{vertical-align:middle;height:auto}
-#shot-caption{margin:18px auto 0;max-width:680px;color:var(--muted)}
 .switch:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:3px}
 @media(max-width:580px){.switch button{padding:9px 12px}.tour .switch{border-radius:18px}}
 #downloads{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw;align-content:start}
@@ -49,7 +48,13 @@ h1{font-size:clamp(41px,8vw,86px);margin:18px 0 22px;font-weight:750}
 #film button{position:absolute;top:12px;right:12px;background:white;color:#352481;box-shadow:0 2px 12px #09082344}
 #film button:hover{background:#ece9ff}
 #film button:focus-visible{outline:3px solid #ad9bff;outline-offset:4px}
-.switch{margin-bottom:22px}
+.gallery-controls:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.gallery-controls .switch{margin:0}
+.themes button{display:grid;place-items:center;padding:9px}
+.themes svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.preview{display:block;position:relative;overflow:hidden;border-radius:14px}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:580px){.preview{border-radius:6px}}
 button{background:none;border:none;font:600 14px "Segoe UI",sans-serif;color:var(--muted);padding:9px 16px;cursor:pointer;border-radius:99px}
 button:hover{background:#ffffff90}
 button[aria-pressed=true]{background:var(--ink);color:white}
