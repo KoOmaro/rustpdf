@@ -1,4 +1,4 @@
-> [Android 0.6.0 guide and build instructions](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.0/android/README.md) · [Download the signed APK](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.0/RustPDF-0.6.0-universal.apk). The instructions below describe the older source on this branch.
+> [Android 0.6.1 guide and build instructions](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [Download the signed APK](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk). The instructions below describe the older source on this branch.
 
 # RustPDF Android 0.5.4
 
