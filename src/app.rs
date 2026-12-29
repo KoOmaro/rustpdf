@@ -2527,6 +2527,7 @@ impl RustPdfApp {
                             xp,
                             yp,
                             wp,
+                            None,
                             Some(&cancel),
                         )
                         .map(|_| format!("Signed PDF -> {}", out_work.display()))
