@@ -1827,7 +1827,7 @@ pub fn transform_pages_cancellable(
     Ok(count)
 }
 
-pub(crate) fn load_image_with_exif_orientation(path: &Path) -> Result<DynamicImage> {
+fn load_image_with_exif_orientation(path: &Path) -> Result<DynamicImage> {
     let reader = ImageReader::open(path)
         .with_context(|| format!("Failed to open image {}", path.display()))?
         .with_guessed_format()
@@ -3217,190 +3217,6 @@ pub fn overlay_pdf_cancellable(
     Ok(total)
 }
 
-/// Smallest signature width (pt) the engine will stamp.
-pub const SIGNATURE_MIN_WIDTH_PT: f32 = 20.0;
-
-/// Resolve where a signature lands on a page of visual size `pw` x `ph` (pt).
-///
-/// `x_pct`/`y_pct` are fractions of the free space left of / below the signature, measured from
-/// the page's bottom-left corner. Returns `(x, y, width, height)` in pt, bottom-left origin.
-pub fn signature_placement(
-    pw: f32,
-    ph: f32,
-    aspect: f32,
-    width_pt: f32,
-    x_pct: f32,
-    y_pct: f32,
-) -> (f32, f32, f32, f32) {
-    let aspect = if aspect.is_finite() && aspect > 0.0 { aspect } else { 1.0 };
-    let draw_w = width_pt
-        .max(SIGNATURE_MIN_WIDTH_PT)
-        .min(pw)
-        .min(ph / aspect);
-    let draw_h = draw_w * aspect;
-    let x = (pw - draw_w).max(0.0) * x_pct.clamp(0.0, 1.0);
-    let y = (ph - draw_h).max(0.0) * y_pct.clamp(0.0, 1.0);
-    (x, y, draw_w, draw_h)
-}
-
-/// Make the paper behind a signature transparent, keeping the ink.
-///
-/// Paper colour is estimated per region (brightest pixels of each cell), so shadows and
-/// uneven lighting in phone photos are removed as well. `strength` (0..=1) raises how much
-/// darker than the paper a pixel must be to count as ink. Existing transparency is kept.
-#[allow(dead_code)]
-pub fn remove_signature_background(img: &DynamicImage, strength: f32) -> image::RgbaImage {
-    remove_signature_background_cancellable(img, strength, None)
-        .expect("background removal only fails when cancelled")
-}
-
-/// [`remove_signature_background`] that stops early with an error once `cancel` is set.
-pub fn remove_signature_background_cancellable(
-    img: &DynamicImage,
-    strength: f32,
-    cancel: Option<&AtomicBool>,
-) -> Result<image::RgbaImage> {
-    check_cancel(cancel)?;
-    let mut out = img.to_rgba8();
-    let (w, h) = out.dimensions();
-    if w == 0 || h == 0 {
-        return Ok(out);
-    }
-    let lum = |p: &[u8]| (299 * p[0] as u32 + 587 * p[1] as u32 + 114 * p[2] as u32) / 1000;
-
-    // Cells scale with the image so the result does not depend on its resolution.
-    let cell = (w.max(h) / 12).max(8);
-    let (gw, gh) = (w.div_ceil(cell) as usize, h.div_ceil(cell) as usize);
-    let mut grid: Vec<[f32; 3]> = vec![[255.0; 3]; gw * gh];
-    let mut samples: Vec<(u32, [u8; 3])> =
-        Vec::with_capacity(cell.min(w) as usize * cell.min(h) as usize);
-    for gy in 0..gh {
-        check_cancel(cancel)?;
-        for gx in 0..gw {
-            samples.clear();
-            let (x0, y0) = (gx as u32 * cell, gy as u32 * cell);
-            for y in y0..(y0 + cell).min(h) {
-                for x in x0..(x0 + cell).min(w) {
-                    let p = out.get_pixel(x, y).0;
-                    // Already-transparent areas of a cut-out stand in for white paper.
-                    let rgb = if p[3] >= 128 { [p[0], p[1], p[2]] } else { [255; 3] };
-                    samples.push((lum(&rgb), rgb));
-                }
-            }
-            // Paper is the brightest part of each cell; average its top 10%.
-            let take = (samples.len() / 10).max(1);
-            let n = samples.len();
-            samples.select_nth_unstable_by(n - take, |a, b| a.0.cmp(&b.0));
-            let mut acc = [0.0f32; 3];
-            for (_, c) in &samples[n - take..] {
-                for k in 0..3 {
-                    acc[k] += c[k] as f32;
-                }
-            }
-            grid[gy * gw + gx] = acc.map(|v| v / take as f32);
-        }
-    }
-
-    // Classify the entire grid before filling gaps. Otherwise a wide stroke can
-    // contaminate the paper estimate propagated from its edges.
-    let cell_lum = |c: &[f32; 3]| 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
-    let chroma = |c: &[f32; 3]| c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2]);
-    let neighbours = |i: usize| {
-        let (cx, cy) = ((i % gw) as isize, (i / gw) as isize);
-        (-1..=1isize)
-            .flat_map(move |dy| (-1..=1isize).map(move |dx| (cx + dx, cy + dy)))
-            .filter(move |&(x, y)| {
-                (x, y) != (cx, cy) && x >= 0 && y >= 0 && x < gw as isize && y < gh as isize
-            })
-            .map(move |(x, y)| y as usize * gw + x as usize)
-    };
-    let paper = grid.iter().max_by(|a, b| cell_lum(a).total_cmp(&cell_lum(b))).unwrap();
-    let mut known: Vec<bool> = (0..grid.len()).map(|i| {
-        let (x, y) = (i % gw, i / gw);
-        let lum = cell_lum(&grid[i]);
-        // A neutral band surrounded by brighter paper on opposite sides is
-        // different from a shadow running all the way to one edge.
-        let brighter = |j: usize| cell_lum(&grid[j]) > lum + 40.0;
-        let bounded = ((0..x).any(|col| brighter(y * gw + col))
-            && (x + 1..gw).any(|col| brighter(y * gw + col)))
-            || ((0..y).any(|row| brighter(row * gw + x))
-                && (y + 1..gh).any(|row| brighter(row * gw + x)));
-        !bounded && chroma(&grid[i]) <= chroma(paper) + 40.0
-            && !neighbours(i).any(|j| lum < 0.35 * cell_lum(&grid[j]))
-    }).collect();
-    while known.contains(&false) {
-        check_cancel(cancel)?;
-        let prev = known.clone();
-        for i in (0..grid.len()).filter(|&i| !prev[i]) {
-            let mut acc = [0.0; 3];
-            let mut count = 0.0;
-            for j in neighbours(i).filter(|&j| prev[j]) {
-                for k in 0..3 {
-                    acc[k] += grid[j][k];
-                }
-                count += 1.0;
-            }
-            if count > 0.0 {
-                grid[i] = acc.map(|v| v / count);
-                known[i] = true;
-            }
-        }
-    }
-
-    let strength = strength.clamp(0.0, 1.0);
-    let lo = 0.06 + 0.30 * strength;
-    let hi = lo + 0.15;
-    let axis = |v: u32, n: usize| {
-        let f = ((v as f32 + 0.5) / cell as f32 - 0.5).clamp(0.0, (n - 1) as f32);
-        let i0 = f.floor() as usize;
-        (i0, (i0 + 1).min(n - 1), f - i0 as f32)
-    };
-    for y in 0..h {
-        if y % 64 == 0 {
-            check_cancel(cancel)?;
-        }
-        let (y0, y1, ty) = axis(y, gh);
-        for x in 0..w {
-            let local = grid[(y / cell) as usize * gw + (x / cell) as usize];
-            let (x0, x1, tx) = axis(x, gw);
-            // Exclude samples across hard lighting edges before interpolation.
-            let sample = |cx: usize, cy: usize| {
-                let c = grid[cy * gw + cx];
-                if (cell_lum(&c) - cell_lum(&local)).abs() > 40.0 { local } else { c }
-            };
-            let (a, b) = (sample(x0, y0), sample(x1, y0));
-            let (c, d) = (sample(x0, y1), sample(x1, y1));
-            let mut bg = [0.0f32; 3];
-            for k in 0..3 {
-                let top = a[k] * (1.0 - tx) + b[k] * tx;
-                let bot = c[k] * (1.0 - tx) + d[k] * tx;
-                bg[k] = (top * (1.0 - ty) + bot * ty).max(1.0);
-            }
-            let px = out.get_pixel_mut(x, y);
-            let darkness = (0..3)
-                .map(|k| (bg[k] - px.0[k] as f32) / bg[k])
-                .fold(0.0f32, f32::max);
-            let t = ((darkness - lo) / (hi - lo)).clamp(0.0, 1.0);
-            let coverage = t * t * (3.0 - 2.0 * t);
-            if coverage <= 0.0 {
-                px.0 = [255, 255, 255, 0];
-                continue;
-            }
-            // Un-mix the paper from partially covered edge pixels to avoid a light halo.
-            for k in 0..3 {
-                let c = bg[k] - (bg[k] - px.0[k] as f32) / coverage;
-                px.0[k] = c.clamp(0.0, 255.0).round() as u8;
-            }
-            px.0[3] = (coverage * px.0[3] as f32).round() as u8;
-        }
-    }
-    Ok(out)
-}
-
-pub(crate) fn signature_has_visible_pixels(image: &image::RgbaImage) -> bool {
-    image.pixels().any(|pixel| pixel[3] != 0)
-}
-
 /// Stamp a signature image onto a specific 1-based page.
 #[allow(dead_code)]
 pub fn sign_pdf(
@@ -3421,12 +3237,9 @@ pub fn sign_pdf(
         y_pct,
         width_pt,
         None,
-        None,
     )
 }
 
-/// `remove_bg` makes the signature's paper transparent with the given strength (0..=1);
-/// see [`remove_signature_background`].
 pub fn sign_pdf_cancellable(
     input: &Path,
     sig_image: &Path,
@@ -3435,26 +3248,6 @@ pub fn sign_pdf_cancellable(
     x_pct: f32,
     y_pct: f32,
     width_pt: f32,
-    remove_bg: Option<f32>,
-    cancel: Option<&AtomicBool>,
-) -> Result<()> {
-    check_cancel(cancel)?;
-    let sig = load_image_with_exif_orientation(sig_image)?;
-    sign_pdf_image_cancellable(
-        input, &sig, output, target_page, x_pct, y_pct, width_pt, remove_bg, cancel,
-    )
-}
-
-/// [`sign_pdf_cancellable`] with an already decoded, orientation-corrected signature image.
-pub fn sign_pdf_image_cancellable(
-    input: &Path,
-    sig_image: &DynamicImage,
-    output: &Path,
-    target_page: u32,
-    x_pct: f32,
-    y_pct: f32,
-    width_pt: f32,
-    remove_bg: Option<f32>,
     cancel: Option<&AtomicBool>,
 ) -> Result<()> {
     check_cancel(cancel)?;
@@ -3468,27 +3261,8 @@ pub fn sign_pdf_image_cancellable(
         )
     })?;
 
-    let cleaned;
-    let dyn_img = match remove_bg {
-        Some(strength) => {
-            cleaned = DynamicImage::ImageRgba8(remove_signature_background_cancellable(
-                sig_image, strength, cancel,
-            )?);
-            &cleaned
-        }
-        None => sig_image,
-    };
-    check_cancel(cancel)?;
-    if dyn_img.color().has_alpha() {
-        let visible = match dyn_img.as_rgba8() {
-            Some(rgba) => signature_has_visible_pixels(rgba),
-            None => signature_has_visible_pixels(&dyn_img.to_rgba8()),
-        };
-        if !visible {
-            bail!("Signature is fully transparent. Adjust background removal or choose another image.");
-        }
-    }
-    let (img_id, w_px, h_px) = add_image_xobject_to_doc(&mut doc, dyn_img)?;
+    let dyn_img = load_image_with_exif_orientation(sig_image)?;
+    let (img_id, w_px, h_px) = add_image_xobject_to_doc(&mut doc, &dyn_img)?;
 
     let geom = get_page_geometry(&doc, page_id).unwrap_or(PageGeometry {
         x0: 0.0,
@@ -3501,7 +3275,8 @@ pub fn sign_pdf_image_cancellable(
     });
     let (pw, ph) = geom.visual_size();
     let aspect = h_px as f32 / w_px.max(1) as f32;
-    let (x, y, draw_w, draw_h) = signature_placement(pw, ph, aspect, width_pt, x_pct, y_pct);
+    let draw_w = width_pt.max(20.0).min(pw).min(ph / aspect);
+    let draw_h = draw_w * aspect;
 
     // Keep previous signatures intact when signing the same page again.
     let resources = get_or_create_page_resources(&mut doc, page_id)?;
@@ -3516,6 +3291,8 @@ pub fn sign_pdf_image_cancellable(
         name = format!("SigImg{suffix}").into_bytes();
         suffix += 1;
     }
+    let x = (pw - draw_w).max(0.0) * x_pct.clamp(0.0, 1.0);
+    let y = (ph - draw_h).max(0.0) * y_pct.clamp(0.0, 1.0);
 
     let ctm = mul_ctm([draw_w, 0.0, 0.0, draw_h, x, y], visual_to_pdf_ctm(geom));
     let ops = vec![
