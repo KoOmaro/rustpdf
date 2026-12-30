@@ -104,7 +104,7 @@ On desktop, press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search tools. Star a tool to
 
 ### Security & sign
 
-- **Sign PDF** — Drag a signature image onto any page and resize it from its corner. Remove the paper background from photographed or scanned signatures.
+- **Sign PDF** — Drag a signature image onto any page and resize it from its corner. Background removal is optional and starts off. Check the preview before saving.
 - **Protect PDF** — Encrypt with AES-256 and configure print, copy, and edit permissions.
 - **Unlock PDF** — Decrypt password-protected PDFs when you provide the password.
 - **Redact PDF** — Mark content on the preview for removal.

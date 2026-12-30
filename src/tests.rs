@@ -1108,7 +1108,7 @@ fn sign_image_loading_sets_background_default_early_and_clears_unreadable_images
     app.ingest_paths(vec![cutout]);
     assert!(!app.sig_remove_bg(), "transparent cut-outs default to no removal");
     app.ingest_paths(vec![photo]);
-    assert!(app.sig_remove_bg(), "opaque photos default to removal");
+    assert!(!app.sig_remove_bg(), "background removal must be opt-in");
     app.finish_sig_load();
 
     app.ingest_paths(vec![broken]);
@@ -1116,6 +1116,40 @@ fn sign_image_loading_sets_background_default_early_and_clears_unreadable_images
     assert!(app.sig_image().is_none(), "an undecodable image must be cleared");
     assert!(app.status_error().is_some());
     assert!(app.validate_for_save(Tool::Sign).is_err());
+}
+
+#[test]
+fn sign_rejects_invisible_output_without_overwriting_existing_pdf() {
+    let dir = TempDirGuard::new("sign_faint");
+    let src = dir.join("input.pdf");
+    let sig = dir.join("faint.png");
+    let out = dir.join("signed.pdf");
+    build_complex_synthetic_pdf(&src);
+    let mut im = RgbImage::from_pixel(240, 80, Rgb([255; 3]));
+    for x in 10..230 {
+        let y = (40.0 + 20.0 * (x as f32 / 12.0).sin()) as u32;
+        for i in 0..5 {
+            im.put_pixel(x, y + i, Rgb([205; 3]));
+        }
+    }
+    im.save(&sig).unwrap();
+    let sign = |strength| {
+        pdf_engine::sign_pdf_cancellable(&src, &sig, &out, 1, 0.5, 0.5, 120.0, strength, None)
+    };
+    sign(None).unwrap();
+    let saved = fs::read(&out).unwrap();
+    let doc = Document::load_mem(&saved).unwrap();
+    let res = page_resources_merged(&doc, doc.get_pages()[&1]);
+    let id = res.get(b"XObject").unwrap().as_dict().unwrap().get(b"SigImg").unwrap();
+    let stream = doc.get_object(id.as_reference().unwrap()).unwrap().as_stream().unwrap();
+    assert!(!stream.dict.has(b"SMask"));
+    let decoded = image::load_from_memory(&stream.content).unwrap().to_luma8();
+    assert!(decoded.pixels().any(|p| p[0] < 220));
+    assert!(sign(Some(0.5)).unwrap_err().to_string().contains("fully transparent"));
+    assert_eq!(fs::read(&out).unwrap(), saved);
+    image::RgbaImage::new(60, 30).save(&sig).unwrap();
+    assert!(sign(None).unwrap_err().to_string().contains("fully transparent"));
+    assert_eq!(fs::read(&out).unwrap(), saved);
 }
 
 #[test]
@@ -1802,6 +1836,8 @@ fn m4_app_state_seams_navigation_ingest_and_validation() {
     app.ingest_paths(vec![img1.clone()]);
     assert_eq!(app.sig_image(), Some(&img1));
     assert_eq!(app.sig_page(), 1);
+    assert!(app.validate_for_save(Tool::Sign).is_err());
+    app.finish_sig_load();
     assert!(app.validate_for_save(Tool::Sign).is_ok());
 
     // Overlay / Compare second_pdf ingestion

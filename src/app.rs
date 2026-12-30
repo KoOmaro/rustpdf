@@ -29,7 +29,7 @@ fn sig_handle_id(page: u32) -> egui::Id {
 /// Dropping it cancels the work, so outdated jobs don't keep workers busy.
 struct SigJob {
     key: Option<u32>,
-    rx: mpsc::Receiver<image::RgbaImage>,
+    rx: mpsc::Receiver<(image::RgbaImage, bool)>,
     cancel: Arc<AtomicBool>,
 }
 
@@ -718,7 +718,7 @@ pub struct RustPdfApp {
     /// Full-resolution, orientation-corrected copy of `sig_image`, decoded in the background.
     sig_full: Option<Arc<image::DynamicImage>>,
     /// Downscaled preview texture, keyed by background-removal strength (percent, or `None`).
-    sig_preview_tex: Option<(Option<u32>, egui::TextureHandle)>,
+    sig_preview_tex: Option<(Option<u32>, egui::TextureHandle, bool)>,
     sig_proc: Option<SigJob>,
     sig_load_rx: Option<mpsc::Receiver<(PathBuf, Result<image::DynamicImage, String>)>>,
     sig_scroll_to_page: bool,
@@ -1285,9 +1285,7 @@ impl RustPdfApp {
         Ok(())
     }
 
-    /// Read an image's displayed aspect ratio (height / width) and whether it has an alpha
-    /// channel from its header, without decoding the pixels.
-    fn probe_image_header(path: &Path) -> Option<(f32, bool)> {
+    fn probe_image_header(path: &Path) -> Option<f32> {
         use image::ImageDecoder;
         let mut decoder = image::ImageReader::open(path)
             .ok()?
@@ -1299,7 +1297,6 @@ impl RustPdfApp {
         if w == 0 || h == 0 {
             return None;
         }
-        let has_alpha = decoder.color_type().has_alpha();
         let rotated = matches!(
             decoder.orientation(),
             Ok(image::metadata::Orientation::Rotate90
@@ -1308,7 +1305,7 @@ impl RustPdfApp {
                 | image::metadata::Orientation::Rotate270FlipH)
         );
         let (w, h) = if rotated { (h, w) } else { (w, h) };
-        Some((h as f32 / w as f32, has_alpha))
+        Some(h as f32 / w as f32)
     }
 
     /// Spawn a non-blocking OS file dialog on a dedicated thread so the UI never freezes.
@@ -1384,11 +1381,8 @@ impl RustPdfApp {
     }
 
     fn set_sig_image(&mut self, path: PathBuf) {
-        let header = Self::probe_image_header(&path);
-        self.sig_aspect = header.map(|(aspect, _)| aspect);
-        // Decided now, not when decoding finishes, so an early save or a toggle flipped while
-        // the preview loads is not overridden. Transparent images are usually clean cut-outs.
-        self.sig_remove_bg = !header.is_some_and(|(_, has_alpha)| has_alpha);
+        self.sig_aspect = Self::probe_image_header(&path);
+        self.sig_remove_bg = false;
         self.sig_full = None;
         self.sig_preview_tex = None;
         self.sig_proc = None;
@@ -1468,7 +1462,7 @@ impl RustPdfApp {
         }
         if let Some(job) = &self.sig_proc {
             match job.rx.try_recv() {
-                Ok(rgba) => {
+                Ok((rgba, visible)) => {
                     let key = job.key;
                     let size = [rgba.width() as usize, rgba.height() as usize];
                     let tex = ctx.load_texture(
@@ -1476,14 +1470,14 @@ impl RustPdfApp {
                         egui::ColorImage::from_rgba_premultiplied(size, rgba.as_raw()),
                         egui::TextureOptions::LINEAR,
                     );
-                    self.sig_preview_tex = Some((key, tex));
+                    self.sig_preview_tex = Some((key, tex, visible));
                     self.sig_proc = None;
                 }
                 Err(mpsc::TryRecvError::Empty) => ctx.request_repaint(),
                 Err(mpsc::TryRecvError::Disconnected) => self.sig_proc = None,
             }
         }
-        let shown = self.sig_preview_tex.as_ref().map(|(k, _)| *k);
+        let shown = self.sig_preview_tex.as_ref().map(|(k, _, _)| *k);
         let running = self.sig_proc.as_ref().map(|job| job.key);
         if shown != Some(want) && running != Some(want) {
             // Replacing the job drops (and so cancels) any outdated one.
@@ -1502,14 +1496,31 @@ impl RustPdfApp {
                     },
                     None => full.to_rgba8(),
                 };
-                let _ = tx.send(sig_preview_pixels(rgba));
+                let visible = pdf_engine::signature_has_visible_pixels(&rgba);
+                let _ = tx.send((sig_preview_pixels(rgba), visible));
             });
             self.sig_proc = Some(SigJob { key: want, rx, cancel });
             ctx.request_repaint();
         }
         self.sig_preview_tex
             .as_ref()
-            .map(|(key, tex)| (tex.clone(), *key != want))
+            .map(|(key, tex, _)| (tex.clone(), *key != want))
+    }
+
+    fn signature_ready(&self) -> Result<(), &'static str> {
+        let want = self.sig_bg_setting().map(|s| (s * 100.0).round() as u32);
+        match &self.sig_preview_tex {
+            Some((key, _, visible)) if *key == want && self.sig_full.is_some() => {
+                if *visible {
+                    Ok(())
+                } else if self.sig_remove_bg {
+                    Err("Signature is invisible. Lower Strength or turn off Remove background.")
+                } else {
+                    Err("Signature is transparent. Choose another image.")
+                }
+            }
+            _ => Err("Wait for the signature preview to finish."),
+        }
     }
 
     fn default_output_name(&self, suffix: &str) -> String {
@@ -2712,8 +2723,11 @@ impl RustPdfApp {
                 }
             }
             DialogResult::File(DialogTarget::SaveSign, Some(raw_out)) => {
-                if let (Some(input), Some(sig)) = (self.single_pdf.clone(), self.sig_image.clone())
-                {
+                if let Err(err) = self.validate_for_save(Tool::Sign) {
+                    self.status = StatusMessage::Error(err);
+                    return;
+                }
+                if let (Some(input), Some(img)) = (self.single_pdf.clone(), self.sig_full.clone()) {
                     let out = Self::ensure_pdf_extension(raw_out);
                     let (pg, xp, yp, wp) = (
                         self.sig_page,
@@ -2722,35 +2736,11 @@ impl RustPdfApp {
                         self.sig_width_pt,
                     );
                     let remove_bg = self.sig_bg_setting();
-                    // Stamp exactly the image the preview shows, even if the file has changed
-                    // since; fall back to the file while the preview is still decoding.
-                    let snapshot = self.sig_full.clone();
                     let out_work = out.clone();
                     self.run_async("Signing PDF...", Some(out), move |cancel| {
-                        match snapshot {
-                            Some(img) => pdf_engine::sign_pdf_image_cancellable(
-                                &input,
-                                &img,
-                                &out_work,
-                                pg,
-                                xp,
-                                yp,
-                                wp,
-                                remove_bg,
-                                Some(&cancel),
-                            ),
-                            None => pdf_engine::sign_pdf_cancellable(
-                                &input,
-                                &sig,
-                                &out_work,
-                                pg,
-                                xp,
-                                yp,
-                                wp,
-                                remove_bg,
-                                Some(&cancel),
-                            ),
-                        }
+                        pdf_engine::sign_pdf_image_cancellable(
+                            &input, &img, &out_work, pg, xp, yp, wp, remove_bg, Some(&cancel),
+                        )
                         .map(|_| format!("Signed PDF -> {}", out_work.display()))
                         .map_err(|e| e.to_string())
                     });
@@ -3336,6 +3326,7 @@ impl RustPdfApp {
                     return Err(format!("Signature image not found: {}", sig.display()));
                 }
                 Self::check_readable_image_header(sig)?;
+                self.signature_ready()?;
                 if self.sig_page == 0 {
                     return Err("Target page must be at least 1.".into());
                 }
@@ -3580,7 +3571,8 @@ impl RustPdfApp {
     pub(crate) fn finish_sig_load(&mut self) {
         let ctx = egui::Context::default();
         let deadline = Instant::now() + std::time::Duration::from_secs(10);
-        while self.sig_load_rx.is_some() && Instant::now() < deadline {
+        while (self.sig_load_rx.is_some() || (self.sig_full.is_some()
+            && !matches!(self.sig_texture(&ctx), Some((_, false))))) && Instant::now() < deadline {
             self.poll_sig_preview(&ctx);
             std::thread::sleep(std::time::Duration::from_millis(5));
         }
@@ -8034,7 +8026,13 @@ impl RustPdfApp {
                         .fixed_decimals(0),
                     );
                     ui.add_space(SP_16);
-                    let can_go = this.single_pdf.is_some() && this.sig_image.is_some();
+                    let ready = this.signature_ready();
+                    if this.sig_image.is_some() {
+                        if let Err(reason) = ready {
+                            ui.label(theme::type_caption(reason, t));
+                        }
+                    }
+                    let can_go = this.single_pdf.is_some() && ready.is_ok();
                     if ui_kit::primary_button(ui, "Sign & Save PDF", can_go, true).clicked() {
                         if let Err(err) = this.validate_for_save(Tool::Sign) {
                             this.status = StatusMessage::Error(err);
@@ -10136,14 +10134,17 @@ fn sign_preview_drops_job_for_setting_switched_away_from() {
     let mut app = sign_ui_app(0.5, 0.5);
     app.sig_full = Some(Arc::new(image::DynamicImage::new_rgb8(64, 32)));
     app.sig_remove_bg = false;
+    assert!(app.signature_ready().is_err());
     let deadline = Instant::now() + std::time::Duration::from_secs(10);
     while !matches!(app.sig_texture(&ctx), Some((_, false))) {
         assert!(Instant::now() < deadline, "preview never rendered");
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
 
+    assert!(app.signature_ready().is_ok());
     // Switch to another setting and straight back before its job can finish.
     app.sig_remove_bg = true;
+    assert!(app.signature_ready().is_err());
     let _ = app.sig_texture(&ctx);
     assert!(app.sig_proc.is_some(), "the new setting starts a job");
     app.sig_remove_bg = false;
@@ -10227,7 +10228,7 @@ fn sign_strength_slider_keeps_dragging_while_the_preview_updates() {
         })
     };
     let deadline = Instant::now() + std::time::Duration::from_secs(30);
-    while !matches!(app.sig_preview_tex, Some((Some(10), _))) {
+    while !matches!(app.sig_preview_tex, Some((Some(10), _, _))) {
         assert!(Instant::now() < deadline, "initial preview never rendered");
         frame(&mut app, vec![]);
         std::thread::sleep(std::time::Duration::from_millis(10));
@@ -10495,4 +10496,32 @@ fn selected_text_export_does_not_replace_source_pdf() {
         Some(input.clone()),
     ));
     assert_source_pdf_untouched(&app, &input, &original);
+}
+
+#[cfg(test)]
+#[test]
+fn sign_preview_blocks_invisible_signature_until_settings_recover() {
+    let ctx = egui::Context::default();
+    let mut app = sign_ui_app(0.5, 0.5);
+    let mut image = image::RgbImage::from_pixel(120, 40, image::Rgb([255; 3]));
+    for x in 5..115 {
+        image.put_pixel(x, 20, image::Rgb([205; 3]));
+    }
+    app.sig_full = Some(Arc::new(image::DynamicImage::ImageRgb8(image)));
+    app.sig_remove_bg = true;
+    let wait = |app: &mut RustPdfApp| {
+        let deadline = Instant::now() + std::time::Duration::from_secs(10);
+        while !matches!(app.sig_texture(&ctx), Some((_, false))) {
+            assert!(Instant::now() < deadline);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    };
+    wait(&mut app);
+    assert!(app.signature_ready().unwrap_err().contains("invisible"));
+    app.sig_bg_strength = 0.0;
+    assert!(app.signature_ready().is_err());
+    wait(&mut app);
+    assert!(app.signature_ready().is_ok());
+    app.clear_sig_image();
+    assert!(app.signature_ready().is_err());
 }

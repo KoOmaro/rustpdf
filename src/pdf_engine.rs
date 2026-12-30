@@ -3415,6 +3415,11 @@ pub fn remove_signature_background_cancellable(
     }
     Ok(out)
 }
+
+pub(crate) fn signature_has_visible_pixels(image: &image::RgbaImage) -> bool {
+    image.pixels().any(|pixel| pixel[3] != 0)
+}
+
 /// Stamp a signature image onto a specific 1-based page.
 #[allow(dead_code)]
 pub fn sign_pdf(
@@ -3493,6 +3498,15 @@ pub fn sign_pdf_image_cancellable(
         None => sig_image,
     };
     check_cancel(cancel)?;
+    if dyn_img.color().has_alpha() {
+        let visible = match dyn_img.as_rgba8() {
+            Some(rgba) => signature_has_visible_pixels(rgba),
+            None => signature_has_visible_pixels(&dyn_img.to_rgba8()),
+        };
+        if !visible {
+            bail!("Signature is fully transparent. Adjust background removal or choose another image.");
+        }
+    }
     let (img_id, w_px, h_px) = add_image_xobject_to_doc(&mut doc, dyn_img)?;
 
     let geom = get_page_geometry(&doc, page_id).unwrap_or(PageGeometry {
