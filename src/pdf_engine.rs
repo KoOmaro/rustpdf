@@ -3301,11 +3301,8 @@ pub fn remove_signature_background_cancellable(
         }
     }
 
-    // A cell covered entirely by a bold stroke looks like coloured or very dark "paper".
-    // Shadows, even with sharp edges, stay neutral and are rarely below ~40% of the paper's
-    // brightness, so moderately darker neutral cells are kept as paper. Ink cells are found
-    // from the outside in: each is replaced by its neighbours' paper estimate, so the centre
-    // of a thick stroke is then compared with paper rather than with more ink.
+    // Classify the entire grid before filling gaps. Otherwise a wide stroke can
+    // contaminate the paper estimate propagated from its edges.
     let cell_lum = |c: &[f32; 3]| 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
     let chroma = |c: &[f32; 3]| c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2]);
     let neighbours = |i: usize| {
@@ -3317,62 +3314,38 @@ pub fn remove_signature_background_cancellable(
             })
             .map(move |(x, y)| y as usize * gw + x as usize)
     };
-    let brightest = |cells: &[[f32; 3]], it: &mut dyn Iterator<Item = usize>| {
-        it.map(|j| cells[j])
-            .max_by(|a, b| cell_lum(a).total_cmp(&cell_lum(b)))
-    };
-    let mut ink = vec![false; grid.len()];
-    loop {
+    let paper = grid.iter().max_by(|a, b| cell_lum(a).total_cmp(&cell_lum(b))).unwrap();
+    let mut known: Vec<bool> = (0..grid.len()).map(|i| {
+        let (x, y) = (i % gw, i / gw);
+        let lum = cell_lum(&grid[i]);
+        // A neutral band surrounded by brighter paper on opposite sides is
+        // different from a shadow running all the way to one edge.
+        let brighter = |j: usize| cell_lum(&grid[j]) > lum + 40.0;
+        let bounded = ((0..x).any(|col| brighter(y * gw + col))
+            && (x + 1..gw).any(|col| brighter(y * gw + col)))
+            || ((0..y).any(|row| brighter(row * gw + x))
+                && (y + 1..gh).any(|row| brighter(row * gw + x)));
+        !bounded && chroma(&grid[i]) <= chroma(paper) + 40.0
+            && !neighbours(i).any(|j| lum < 0.35 * cell_lum(&grid[j]))
+    }).collect();
+    while known.contains(&false) {
         check_cancel(cancel)?;
-        let flagged: Vec<usize> = (0..grid.len())
-            .filter(|&i| !ink[i])
-            .filter(|&i| {
-                brightest(&grid, &mut neighbours(i)).is_some_and(|r| {
-                    chroma(&grid[i]) > chroma(&r) + 40.0
-                        || cell_lum(&grid[i]) < 0.35 * cell_lum(&r)
-                })
-            })
-            .collect();
-        if flagged.is_empty() {
-            break;
-        }
-        for &i in &flagged {
-            ink[i] = true;
-        }
-        let mut known: Vec<bool> = (0..grid.len()).map(|i| !flagged.contains(&i)).collect();
-        if !known.iter().any(|&k| k) {
-            grid.fill([255.0; 3]);
-            break;
-        }
-        while known.iter().any(|&k| !k) {
-            let prev = known.clone();
-            for i in (0..grid.len()).filter(|&i| !prev[i]) {
-                let (mut acc, mut n) = ([0.0f32; 3], 0.0f32);
-                for j in neighbours(i).filter(|&j| prev[j]) {
-                    for k in 0..3 {
-                        acc[k] += grid[j][k];
-                    }
-                    n += 1.0;
+        let prev = known.clone();
+        for i in (0..grid.len()).filter(|&i| !prev[i]) {
+            let mut acc = [0.0; 3];
+            let mut count = 0.0;
+            for j in neighbours(i).filter(|&j| prev[j]) {
+                for k in 0..3 {
+                    acc[k] += grid[j][k];
                 }
-                if n > 0.0 {
-                    grid[i] = acc.map(|v| v / n);
-                    known[i] = true;
-                }
+                count += 1.0;
+            }
+            if count > 0.0 {
+                grid[i] = acc.map(|v| v / count);
+                known[i] = true;
             }
         }
     }
-
-    // Take the darkest paper estimate around each cell, so a sharp lighting boundary does
-    // not make the brighter side's paper colour bleed over the darker side.
-    let grid: Vec<[f32; 3]> = (0..grid.len())
-        .map(|i| {
-            std::iter::once(i)
-                .chain(neighbours(i))
-                .map(|j| grid[j])
-                .min_by(|a, b| cell_lum(a).total_cmp(&cell_lum(b)))
-                .unwrap_or(grid[i])
-        })
-        .collect();
 
     let strength = strength.clamp(0.0, 1.0);
     let lo = 0.06 + 0.30 * strength;
@@ -3388,11 +3361,19 @@ pub fn remove_signature_background_cancellable(
         }
         let (y0, y1, ty) = axis(y, gh);
         for x in 0..w {
+            let local = grid[(y / cell) as usize * gw + (x / cell) as usize];
             let (x0, x1, tx) = axis(x, gw);
+            // Exclude samples across hard lighting edges before interpolation.
+            let sample = |cx: usize, cy: usize| {
+                let c = grid[cy * gw + cx];
+                if (cell_lum(&c) - cell_lum(&local)).abs() > 40.0 { local } else { c }
+            };
+            let (a, b) = (sample(x0, y0), sample(x1, y0));
+            let (c, d) = (sample(x0, y1), sample(x1, y1));
             let mut bg = [0.0f32; 3];
             for k in 0..3 {
-                let top = grid[y0 * gw + x0][k] * (1.0 - tx) + grid[y0 * gw + x1][k] * tx;
-                let bot = grid[y1 * gw + x0][k] * (1.0 - tx) + grid[y1 * gw + x1][k] * tx;
+                let top = a[k] * (1.0 - tx) + b[k] * tx;
+                let bot = c[k] * (1.0 - tx) + d[k] * tx;
                 bg[k] = (top * (1.0 - ty) + bot * ty).max(1.0);
             }
             let px = out.get_pixel_mut(x, y);

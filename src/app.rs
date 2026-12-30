@@ -5498,7 +5498,7 @@ impl RustPdfApp {
                                         egui::WidgetInfo::labeled(
                                             egui::WidgetType::Other,
                                             true,
-                                            "Signature. Arrow keys move it; Shift moves further.",
+                                            format!("Signature, {x:.1} pt from left, {y:.1} pt from bottom. Arrow keys move it. Shift moves further."),
                                         )
                                     });
 
@@ -7967,10 +7967,7 @@ impl RustPdfApp {
                             ui.label(theme::type_caption("Loading signature…", t));
                         }
                         ui.add_space(SP_8);
-                        ui.horizontal(|ui| {
-                            ui_kit::toggle_switch(ui, &mut this.sig_remove_bg, true);
-                            ui.label("Remove background");
-                        });
+                        ui.checkbox(&mut this.sig_remove_bg, "Remove background");
                         if this.sig_remove_bg {
                             ui.add(
                                 egui::Slider::new(&mut this.sig_bg_strength, 0.0..=1.0)
@@ -8013,14 +8010,17 @@ impl RustPdfApp {
                             this.sig_scroll_to_page = true;
                         }
                     });
-                    let page_w = page_sizes
-                        .get(this.sig_page as usize - 1)
-                        .map(|&(pw, _)| pw)
-                        .unwrap_or(595.28);
+                    let (pw, ph) = page_sizes.get(this.sig_page as usize - 1)
+                        .copied().unwrap_or((595.28, 841.89));
+                    let (_, _, max_width, _) = pdf_engine::signature_placement(
+                        pw, ph, this.sig_aspect.unwrap_or(0.35), pw, 0.0, 0.0,
+                    );
+                    let min_width = pdf_engine::SIGNATURE_MIN_WIDTH_PT.min(max_width);
+                    this.sig_width_pt = this.sig_width_pt.clamp(min_width, max_width);
                     ui.add(
                         egui::Slider::new(
                             &mut this.sig_width_pt,
-                            pdf_engine::SIGNATURE_MIN_WIDTH_PT..=page_w.max(40.0),
+                            min_width..=max_width,
                         )
                         .text("Width (pt)")
                         .fixed_decimals(0),
@@ -10235,6 +10235,9 @@ fn sign_strength_slider_keeps_dragging_while_the_preview_updates() {
     }
     let out = frame(&mut app, vec![]);
     let tree = out.platform_output.accesskit_update.expect("accesskit tree");
+    assert!(tree.nodes.iter().any(|(_, n)| {
+        n.role() == egui::accesskit::Role::CheckBox && n.label() == Some("Remove background")
+    }));
     let b = tree
         .nodes
         .iter()
@@ -10524,4 +10527,17 @@ fn sign_preview_blocks_invisible_signature_until_settings_recover() {
     assert!(app.signature_ready().is_ok());
     app.clear_sig_image();
     assert!(app.signature_ready().is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn sign_width_control_respects_height_of_tall_signature() {
+    let ctx = egui::Context::default();
+    let mut app = sign_ui_app(0.5, 0.5);
+    app.sig_aspect = Some(2.0);
+    app.sig_width_pt = 600.0;
+    let _ = ctx.run(egui::RawInput::default(), |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| app.tool_content(ui));
+    });
+    assert_eq!(app.sig_width_pt, 396.0);
 }

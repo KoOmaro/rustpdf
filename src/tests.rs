@@ -1017,7 +1017,7 @@ fn sign_remove_background_handles_extremely_thin_images() {
 #[test]
 fn sign_remove_background_keeps_centre_of_thick_coloured_band() {
     let mut img = RgbImage::from_pixel(240, 160, Rgb([240, 240, 240]));
-    for y in 40..120 {
+    for y in 20..140 {
         for x in 0..240 {
             img.put_pixel(x, y, Rgb([100, 160, 200]));
         }
@@ -1026,6 +1026,33 @@ fn sign_remove_background_keeps_centre_of_thick_coloured_band() {
     assert_eq!(out.get_pixel(120, 10).0[3], 0, "paper must be transparent");
     for (x, y) in [(120, 45), (120, 80), (5, 100)] {
         assert_eq!(out.get_pixel(x, y).0[3], 255, "band at ({x},{y}) must stay opaque");
+    }
+}
+
+#[test]
+fn sign_removal_preserves_grey_bands_and_ink_crossing_a_shadow() {
+    for strength in [0.0, 0.5] {
+        let band = RgbImage::from_fn(240, 80, |_, y| {
+            Rgb([if (20..60).contains(&y) { 100 } else { 240 }; 3])
+        });
+        let clean = |rgb| pdf_engine::remove_signature_background(
+            &image::DynamicImage::ImageRgb8(rgb), strength,
+        );
+        let out = clean(band);
+        assert_eq!(out.get_pixel(120, 40)[3], 255);
+        assert_eq!(out.get_pixel(120, 10)[3], 0);
+        let out = clean(RgbImage::from_fn(240, 80, |x, y| {
+            Rgb(match (x < 120, (60..64).contains(&y)) {
+                (true, true) => [100, 160, 200],
+                (false, true) => [42, 67, 83],
+                (true, false) => [240; 3],
+                (false, false) => [100; 3],
+            })
+        }));
+        for x in 0..240 {
+            assert_eq!(out.get_pixel(x, 62)[3], 255, "stroke at {x}");
+            assert_eq!(out.get_pixel(x, 40)[3], 0, "paper at {x}");
+        }
     }
 }
 
