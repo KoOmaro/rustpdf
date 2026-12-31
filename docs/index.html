@@ -6,7 +6,7 @@
 <title>RustPDF — Offline PDF tools for Android, Windows, macOS and Linux</title>
 <meta name="description" content="Organize, merge, compress and convert PDFs locally with 30 free, open-source tools for Android, Windows, macOS and Linux.">
 <link rel="icon" href="images/rustpdf.png">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header><a class="brand" href="./"><img src="images/rustpdf.png" width="34" height="34" alt="">RustPDF</a>
@@ -24,9 +24,9 @@
 <p>Reorder pages, merge files and shrink large documents with 30 free tools that run offline.</p>
 <div class="platform-downloads">
 <a class="button" data-kind="installer" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Setup-x64.exe"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg> Download for Windows</a>
-<a class="button" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 4h16v13H4zM2 20h20"/></svg> Download for Mac</a>
+<a class="button" data-kind="macos" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 4h16v13H4zM2 20h20"/></svg> Download for Mac</a>
 <a class="button" data-kind="linux" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 1C6 1 8 7 6 10Q2 16 4 18L1 21l7 2 2-2h4l2 2 7-2-3-3q2-2-2-8C16 7 18 1 12 1ZM10 5a1 1.4 0 1 0 .01 2.8A1 1.4 0 0 0 10 5M14 5a1 1.4 0 1 0 .01 2.8A1 1.4 0 0 0 14 5M9 9l3-1 3 1-3 1.5zm0 2q3 2 6 0c4 6 2 9-3 9s-7-3-3-9Z"/></svg> Download for Linux</a>
-<a class="button android" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 18a11 11 0 0 1 5.1-9.3L3.8 4.8l1.2-.7 2.4 4a11 11 0 0 1 9.2 0l2.4-4 1.2.7-2.3 3.9A11 11 0 0 1 23 18zM7 12a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 7 12zm10 0a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 17 12z"/></svg> Download for Android</a>
+<a class="button android" data-kind="android" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 18a11 11 0 0 1 5.1-9.3L3.8 4.8l1.2-.7 2.4 4a11 11 0 0 1 9.2 0l2.4-4 1.2.7-2.3 3.9A11 11 0 0 1 23 18zM7 12a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 7 12zm10 0a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 17 12z"/></svg> Download for Android</a>
 </div>
 <div class="quick-links"><a href="#updates"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5m-2.5-2.5h5"/></svg>What’s new in Windows v0.3.6</a>
 <a href="#linux-setup"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM6 9l3 3-3 3m6 0h5"/></svg>Linux setup</a>
@@ -104,9 +104,9 @@
 <a class="file" data-kind="standalone" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Standalone-x64.exe">Standalone EXE <small>Download ↓</small></a>
 <a class="file" data-kind="linux" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz">Linux v0.2.0 x64 (.tar.gz) <small>Download ↓</small></a>
 <p>Windows and Linux downloads are unsigned. Windows may show a publisher warning. <a data-kind="checksums" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/SHA256SUMS.txt">Verify Windows checksums ↗</a> · <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/SHA256SUMS.txt">Verify Linux checksums ↗</a></p>
-<a class="file" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg">macOS v0.3.6 · Apple Silicon + Intel (.dmg) <small>12.50 MB ↓</small></a>
+<a class="file" data-kind="macos" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg">macOS v0.3.6 · Apple Silicon + Intel (.dmg) <small>12.50 MB ↓</small></a>
 <p>Requires macOS 11 or later. Open the DMG and drag RustPDF to Applications. This build is ad hoc signed and not notarized. <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/SHA256SUMS.txt">Verify the Mac download ↗</a> · <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/macos-v0.3.6">Installation help ↗</a></p>
-<a class="file" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk">Android 8.0+ · Universal APK <small>v0.6.1 ↓</small></a>
+<a class="file" data-kind="android" href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk">Android 8.0+ · Universal APK <small>v0.6.1 ↓</small></a>
 <p><strong>Android 0.6.1</strong> lets you pick up where you left off and preview pages as you drag. Enjoying RustPDF? <a href="https://github.com/badgujarkunal93-blip/rustpdf">Star the project on GitHub</a> to help others find it.</p>
 <p>Open the signed APK and confirm installation. If prompted, allow your browser to install apps from this source. RustPDF 0.5.4 and later check for updates on launch, up to once a day after a successful check. You can download, defer until tomorrow or skip a version. <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1">Release notes ↗</a> · <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/SHA256SUMS.txt">Android SHA-256 ↗</a></p>
 <details id="linux-setup">
@@ -129,10 +129,83 @@ tar -xzf RustPDF-linux-x64.tar.gz -C RustPDF
 </div></section>
 </main>
 <dialog id="support" aria-labelledby="support-title" aria-describedby="support-info">
-<form method="dialog"><button aria-label="Close">×</button></form>
-<div class="eyebrow" id="choice"></div>
-<h2 id="support-title">Star RustPDF?</h2>
-<p id="support-info">A GitHub star helps others discover RustPDF. It’s optional and won’t affect your download.</p>
+<form method="dialog"><button aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
+<div class="doom" aria-hidden="true">
+<svg viewBox="0 0 240 240">
+<defs>
+<radialGradient id="green" cx=".32" cy=".18" r=".84"><stop stop-color="#55d79b"/><stop offset=".42" stop-color="#088557"/><stop offset=".87" stop-color="#004332"/><stop offset="1" stop-color="#00241f"/></radialGradient>
+<linearGradient id="iron" x2=".85" y2=".4"><stop stop-color="#546577"/><stop offset=".24" stop-color="#f6ffff"/><stop offset=".5" stop-color="#9baec2"/><stop offset=".8" stop-color="#e0edf4"/><stop offset="1" stop-color="#64758c"/></linearGradient>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff9a4"/><stop offset=".5" stop-color="#ffcd32"/><stop offset="1" stop-color="#ff8800"/></linearGradient>
+<linearGradient id="steel" x2=".2" y2="1">
+  <stop stop-color="#f3fcff"/><stop offset=".44" stop-color="#8296ad"/><stop offset=".46" stop-color="#37445b"/><stop offset="1" stop-color="#bdcfdc"/>
+</linearGradient>
+<radialGradient id="brass" cx=".3" cy=".24" r=".8">
+  <stop stop-color="#fffac1"/><stop offset=".5" stop-color="#daa345"/><stop offset=".85" stop-color="#84451a"/><stop offset="1" stop-color="#ffda77"/>
+</radialGradient>
+<g id="half-mask">
+  <path d="M120 3Q83 6 68 33L39 98Q34 120 60 134L96 147L120 151Z" fill="url(#green)" stroke="#062d2a" stroke-width="2"/>
+  <path d="M120 6Q78 14 59 77Q81 36 120 32" fill="#54dab1" opacity=".24"/>
+  <path d="M120 21Q76 36 51 101L40 110L62 101L74 127L120 150Z" fill="#00251f"/>
+  <path d="M120 32Q79 48 55 104L73 132L120 150" fill="#050f19"/>
+  <path d="M48 99Q71 44 120 26" stroke="#c4a25a" stroke-width="2" fill="none"/>
+  <path d="M120 40L86 56L72 77L75 110L90 131L107 143H120" fill="url(#steel)" stroke="#192535" stroke-width="2"/>
+  <path d="M120 43L88 58L76 78L111 87L120 70Z" fill="url(#iron)"/>
+  <path d="M82 74L112 83L120 52L120 83L111 93L76 83Z" fill="#475972"/>
+  <path d="M76 81L116 91L109 106L83 101Z" fill="#091222" stroke="#0d1c2c" stroke-width="2"/>
+  <path d="M76 81L114 91" stroke="white" stroke-width="2"/>
+  <path d="M77 94L87 105L106 109L99 128L80 110Z" fill="url(#iron)"/>
+  <path d="M80 110L100 119L96 130Z" fill="#394862"/>
+  <path d="M120 79L107 111L120 115" fill="#f0fcff"/>
+  <path d="M120 88L112 110L120 108" fill="#61738a"/>
+  <g fill="#1d2e43" stroke="#e4f4ff"><circle cx="92" cy="63" r="2.5"/><circle cx="85" cy="108" r="2.4"/><circle cx="99" cy="132" r="2"/></g>
+</g>
+<g id="mantle">
+  <path d="M120 129L73 118Q37 125 30 154L45 150Q37 195 15 216Q45 212 67 222L120 213" fill="url(#green)" stroke="#052e2c" stroke-width="3"/>
+  <path d="M68 144L34 206L53 196L46 210L78 218L89 154" fill="#002b26"/>
+  <path d="M30 208Q52 206 65 215L76 173M34 148Q51 140 72 141" stroke="#c89d50" stroke-width="2" fill="none"/>
+  <path d="M42 141L70 122L90 145Z" fill="#42987c"/>
+</g>
+<g id="arm" stroke="#243548" stroke-width="2" stroke-linejoin="round">
+  <path d="M62 163Q49 183 70 192L95 191L95 171L77 165Z" fill="url(#iron)"/>
+  <path d="M73 166L70 190L79 193L83 168Z" fill="#60778e"/>
+</g>
+<g id="glove" stroke="#243548" stroke-width="1.8" fill="url(#iron)">
+  <rect x="78" y="168" width="34" height="25" rx="10"/>
+  <path d="M93 176H111M93 184H111" fill="none"/>
+  <path d="M82 177Q79 164 96 163Q104 164 98 171L92 175"/>
+</g>
+</defs>
+<ellipse cx="120" cy="226" rx="78" ry="8" fill="#183852" opacity=".14"/>
+<g id="cape"><use href="#mantle"/><use href="#mantle" transform="translate(240 0) scale(-1 1)"/></g>
+<path d="M85 192L76 212Q60 230 109 225L116 195M155 192L164 212Q180 230 131 225L124 195" fill="url(#iron)" stroke="#243548" stroke-width="3"/>
+<path d="M81 140H159L168 201Q125 215 72 201Z" fill="url(#green)" stroke="#003932" stroke-width="3"/>
+<path d="M80 191H160" stroke="#182131" stroke-width="10"/>
+<rect x="109" y="186" width="22" height="11" rx="2" stroke="#ffc648" stroke-width="4" fill="#322623"/>
+<path d="M79 146L120 161L161 146M84 157L120 174L156 157" stroke="#deb164" stroke-width="3" fill="none"/>
+<g id="head">
+  <use href="#half-mask"/><use href="#half-mask" transform="translate(240 0) scale(-1 1)"/>
+  <path d="M120 85L131 111L120 115" fill="#35445c"/>
+  <g class="gaze"><g id="eyes" fill="#9effd4" style="filter:drop-shadow(0 0 4px #39ffab)">
+    <path d="M86 89L108 94L104 99L90 97ZM154 89L132 94L136 99L150 97Z"/>
+    <path stroke="white" stroke-width="3" d="M93 94L103 96M147 94L137 96"/>
+  </g></g>
+  <path d="M105 115L120 118L135 115L141 131L130 143H110L99 131Z" fill="url(#iron)" stroke="#253348" stroke-width="2"/>
+  <path d="M109 119L107 131M116 121V135M124 121V135M131 119L133 131" stroke="#091626" stroke-width="4"/>
+</g>
+<g fill="url(#brass)" stroke="#452e1e" stroke-width="2">
+  <circle cx="67" cy="148" r="15"/><circle cx="173" cy="148" r="15"/>
+  <circle cx="67" cy="148" r="10"/><circle cx="173" cy="148" r="10"/>
+</g>
+<g id="hands">
+<g class="reach"><use href="#arm"/><g class="palm"><use href="#glove"/></g></g>
+<g transform="translate(240 0) scale(-1 1)"><g class="reach"><use href="#arm"/><g class="palm"><use href="#glove"/></g></g></g>
+<path id="rays" stroke="#ffbc24" stroke-width="5" stroke-linecap="round" d="M75 138l-12 -7M165 138l12 -7M69 160H55M171 160H185M77 185l-11 8M163 185l11 8"/>
+</g>
+</svg>
+  <span>✦</span><span>✦</span><span>✦</span><span>✦</span>
+</div>
+<h2 id="support-title">One tiny star, please?</h2>
+<p id="support-info">Doom rarely says please. But your GitHub star could help more people find RustPDF.</p>
 <a class="button" id="give-star" href="https://github.com/badgujarkunal93-blip/rustpdf" target="_blank" rel="noopener">
   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#ffda63">
     <defs>
@@ -147,11 +220,11 @@ tar -xzf RustPDF-linux-x64.tar.gz -C RustPDF
     </g>
     <path class="star-rays" stroke="#fff4bd" stroke-width="1.8" stroke-linecap="round" d="M12 -3v-4M12 27v4M-3 12h-4M27 12h4M1 1l-3 -3M23 1l3 -3M1 23l-3 3M23 23l3 3"/>
   </svg>
-  Star on GitHub ↗
+  Star on GitHub <span data-stars></span> ↗
 </a>
-<a id="continue" aria-disabled="true">Download available in 10s</a>
+<a id="continue">Download <span id="choice"></span> ↓</a>
 </dialog>
-<script defer src="release.js?v=14"></script>
+<script defer src="release.js?v=18"></script>
 <footer>RustPDF · MIT license <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.6">Release notes ↗</a><a href="https://github.com/badgujarkunal93-blip/rustpdf/issues">Report an issue ↗</a></footer>
 <script src="gallery.js?v=2"></script>
 </body></html>
