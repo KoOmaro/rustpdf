@@ -15,7 +15,7 @@
 ## Download
 
 <p align="center">
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.5/RustPDF-0.3.5-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="32%" alt="Download Windows x64   /   v0.3.5 Installer · EXE"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="32%" alt="Download Windows x64   /   v0.3.6 Installer · EXE"></a>
   <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><img src="docs/images/readme/android.svg" width="32%" alt="Download Android 8+   /   v0.6.1 Universal APK"></a>
   <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="32%" alt="Download Linux Ubuntu 24.04 x64   /   v0.2.0 Archive · TAR.GZ"></a>
 </p>
@@ -23,7 +23,11 @@
 <details>
 <summary><strong>More downloads and installation guides</strong></summary>
 
-[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.5/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.5/RustPDF-0.3.5-Standalone-x64.exe) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.6) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+
+**New in Windows v0.3.6**
+
+Drag a signature image into place in **Sign PDF** and resize it using the corner handles. To get RustPDF on your phone, select **Get it on Android** at the bottom of the Windows sidebar and scan the QR code.
 
 - **Windows** — The installer adds Start Menu shortcuts and offers PDF integration. Choose the standalone executable to skip installation. The desktop binaries are unsigned, so Windows may show a publisher warning.
 - **Android** — Open the signed APK and confirm installation. The same package works on ARM and x86 devices.
@@ -38,7 +42,7 @@ sudo apt install poppler-utils libxkbcommon-x11-0 libgl1-mesa-dri libegl1 libgl1
 
 ### Verify your download
 
-Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.5/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/SHA256SUMS.txt) or [Linux](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/SHA256SUMS.txt).
+Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/SHA256SUMS.txt) or [Linux](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/SHA256SUMS.txt).
 
 <details>
 <summary>Show checksum commands for Windows and Linux</summary>
@@ -46,7 +50,7 @@ Compare the SHA-256 hash of the file you downloaded with its entry in the checks
 Run the matching command from your downloads folder.
 
 ```powershell
-Get-FileHash .\RustPDF-0.3.5-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\RustPDF-0.3.6-Setup-x64.exe -Algorithm SHA256
 ```
 
 ```sh
@@ -92,7 +96,7 @@ sha256sum RustPDF-linux-x64.tar.gz
 | One PDF from several reports | In **Merge PDF**, reorder the files and enter a different page range for each one. |
 | A smaller email attachment | In **Compress PDF**, set a target size or adjust image quality and resolution. |
 | A figure for a presentation | Use **Extract PDF Images** for the embedded picture or **PDF to Images** for the whole page. |
-| A signature on a form | In **Sign PDF**, position a signature image on the page. This adds a visible mark, not a digital certificate. |
+| A signature on a form | In **Sign PDF**, drag your signature onto the line and resize it from a corner. This adds a visible image without digitally certifying the PDF. |
 
 </details>
 
@@ -129,7 +133,7 @@ On desktop, press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search tools. Star a tool to
 
 ### Security & sign
 
-- **Sign PDF** — Place a signature image on a page.
+- **Sign PDF** — Drag a signature image on the preview and resize it with the corner handles.
 - **Protect PDF** — Encrypt with AES-256 and configure print, copy, and edit permissions.
 - **Unlock PDF** — Decrypt password-protected PDFs when you provide the password.
 - **Redact PDF** — Mark content on the preview for removal.
@@ -163,7 +167,7 @@ RustPDF processes PDFs on your device. On Android, choose local storage to work 
 | Android | Checks for updates. You can also open the project from **Home → Star RustPDF on GitHub**. |
 | Linux | The v0.2.0 archive has no automatic GitHub update check. Visit [Releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) to check manually. |
 
-**Windows 0.3.5 updates.** Installed x64 copies download updates in the background by default, verify the installer against GitHub’s SHA-256 digest and run Setup on exit. Windows may ask for administrator approval. Portable copies use manual downloads.
+**Windows 0.3.6 updates.** Installed x64 copies download updates in the background by default, verify the installer against GitHub’s SHA-256 digest and run Setup on exit. Windows may ask for administrator approval. Portable copies use manual downloads.
 
 <details>
 <summary>Announcements and optional star reminders</summary>
