@@ -94,17 +94,38 @@ header .repo-stats{margin-left:auto}
 .actions .button{background:white;color:#382caf}
 .actions .secondary{background:#ffffff12;border-color:#ffffff50;color:white;margin:0}
 .actions a:hover{text-decoration:underline}
-dialog{border:0;border-radius:22px;color:var(--ink);width:min(420px,94%);padding:34px;box-shadow:0 20px 90px #18143744}
-dialog::backdrop{background:#16133280;backdrop-filter:blur(5px)}
-dialog h2{font-size:36px;margin-top:20px}
-dialog p{color:var(--muted);margin-bottom:24px}
-dialog form{position:absolute;right:6px;top:6px}
-dialog button{font-size:24px}
-dialog .button,#continue{display:flex;justify-content:center;width:100%}
-#continue{color:var(--accent);padding:14px 0 0;font-weight:600}
-#continue:hover{text-decoration:underline}
-#continue[aria-disabled]{cursor:wait;color:var(--muted);font-variant-numeric:tabular-nums;text-decoration:none}
-#continue[href]{margin-top:12px;padding:14px;background:var(--accent);color:white;border-radius:12px}
+#support {
+  border:1px solid white; border-radius:28px; text-align:center; color:var(--ink);
+  width:min(424px,94%); padding:24px clamp(16px,5vw,32px) 18px;
+  background:radial-gradient(ellipse 60% 36% at 50% 23%,#fff2cc,transparent),
+    linear-gradient(#bdece0,#effbf7 34%,white 56%);
+  box-shadow:0 24px 90px #100e4066;
+}
+#support::backdrop { background:#110e38a3; backdrop-filter:blur(6px) }
+#support form { position:absolute; right:12px; top:12px; z-index:1 }
+#support button { display:grid; place-items:center; line-height:0; width:38px; height:38px; padding:0; font-size:24px; background:#ffffffad }
+#support button:hover { background:white }
+.doom { position:relative; width:min(63%,32vh); margin:auto }
+.doom svg { display:block; width:100%; height:auto; filter:drop-shadow(0 10px 7px #97431224) }
+.doom span { position:absolute; color:#7861ed; font-size:26px; line-height:1 }
+.doom span:nth-of-type(1) { left:-17%; top:34% }
+.doom span:nth-of-type(2) { right:-12%; top:59% }
+.doom span:nth-of-type(3) { right:-3%; top:16%; color:#ffad19; font-size:34px }
+.doom span:nth-of-type(4) { left:-6%; top:69%; color:#ffad19; font-size:18px }
+#support h2 { font-size:clamp(24px,7vw,32px); margin:18px 0 10px; line-height:1.12 }
+#support p { color:var(--muted); font-size:16px; line-height:1.5; margin:0 auto 22px; max-width:320px }
+#support a { display:flex; justify-content:center; align-items:center; width:100%; font-weight:600 }
+#give-star [data-stars]:not(:empty) { background:#ffffff26; padding:2px 8px; font-size:13px; border-radius:9px }
+#give-star [data-stars]:empty { display:none }
+#continue { gap:4px; margin-top:10px; padding:12px 0; color:#433a93; border-radius:12px; font-size:15px }
+#continue:hover { background:#f1efff }
+@media (prefers-reduced-motion:no-preference) {
+  #support[open] .doom svg { animation:arrive .72s ease-out both }
+  #support[open] .doom span { animation:twinkle .8s alternate 4 }
+  #support[open] .doom span:nth-child(even) { animation-delay:.32s }
+}
+@keyframes twinkle { to { transform:rotate(45deg) scale(.55); opacity:.45 } }
+
 @media(max-width:400px){nav{gap:8px}.brand{font-size:16px}}
 
 .platform-downloads{display:grid;grid-template-columns:repeat(2,260px);justify-content:center;gap:14px}
@@ -128,26 +149,14 @@ dialog .button,#continue{display:flex;justify-content:center;width:100%}
 #give-star svg { overflow:visible; flex:none }
 .star-rays { opacity:0 }
 @media (prefers-reduced-motion:no-preference) {
-  #support[open] #support-info { animation:star-copy 400ms 1.1s backwards }
-  #support[open] .gold-star { transform-origin:center; animation:star-flight 1.8s both }
-  #support[open] .star-rays { transform-origin:center; animation:star-burst 620ms 1.3s both }
+  #support[open] .star-rays { transform-origin:center; animation:star-burst 620ms 4.08s both }
   #support[open] #give-star::after {
     content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background:linear-gradient(110deg,transparent 40%,#ffffff54,transparent 60%) 100% 0 / 300% 100%;
-    animation:star-shine 1s 1.18s both;
+    animation:star-shine 1s 4s both;
   }
   #give-star svg { transition:transform 280ms ease-out }
   #give-star:is(:hover,:focus-visible) svg { transform:rotate(-14deg) scale(1.16) }
-}
-@keyframes star-copy { from { opacity:0 } }
-@keyframes star-flight {
-  0% { opacity:0; transform:translate(72px,-85px) rotate(-122deg) scale(.3) }
-  24% { opacity:1; transform:translate(58px,-74px) rotate(-84deg) scale(3.9) }
-  43% { transform:translate(66px,-80px) rotate(-64deg) scale(3.6); filter:drop-shadow(0 5px 4px #ffad0066) }
-  58% { transform:translate(21px,-64px) rotate(-30deg) scale(2.9) }
-  75% { transform:translateY(2px) rotate(0deg) scale(.82); filter:drop-shadow(0 0 6px #ffcf35) }
-  86% { transform:translateY(-4px) rotate(-5deg) scale(1.28) }
-  100% { transform:rotate(0deg) scale(1) }
 }
 @keyframes star-burst {
   from { opacity:0; transform:scale(.72) }
@@ -188,4 +197,63 @@ dialog .button,#continue{display:flex;justify-content:center;width:100%}
   .changes svg{grid-row:auto}
   .changes h3{margin:0}
   .changes p{grid-column:1/-1}
+}
+
+#support[open] .doom #head { transform-origin:120px 154px; animation:bow 4.8s ease-in-out both }
+#support[open] .doom #eyes { transform-origin:120px 95px; animation:blink 4.8s both }
+#support[open] .doom #cape { transform-origin:120px 150px; animation:sway 4.8s ease-in-out both }
+#support[open] .doom .reach { transform-origin:68px 166px; animation:reach 4.8s ease-in-out both }
+#support[open] .doom .palm { transform-origin:94px 180px; animation:plead 4.8s ease-in-out both }
+#support[open] .doom #rays { transform-origin:120px 162px; animation:flash 4.8s ease-out both }
+@keyframes bow {
+  0%,100% { transform:rotate(-6deg) } 88% { transform:translate(-5px,6px) rotate(-11deg) }
+  16%,36% { transform:translateY(-5px) rotate(5deg) }
+  25%,44% { transform:translateY(10px) rotate(1deg) }
+  60%,81% { transform:translateY(-7px) scale(1.045) rotate(-4deg) }
+}
+@keyframes blink {
+  0%,21%,29%,40%,48%,74%,79%,100% { transform:scaleY(1) }
+  24%,26%,43%,45%,76% { transform:scaleY(.06) }
+}
+@keyframes sway { 0% { transform:scaleX(.6) } 12% { transform:scaleX(1.21) } 29% { transform:skewX(-7deg) } 60% { transform:skewX(7deg) } }
+/* Both arms use the same shoulder and wrist motion in mirrored coordinates. */
+@keyframes reach {
+  0% { transform:rotate(42deg) }
+  91%,100% { transform:translateX(8px) rotate(-28deg) }
+  16%,36% { transform:translateX(8px) rotate(-37deg) }
+  25%,44% { transform:translateX(8px) rotate(-12deg) }
+  60%,81% { transform:translate(-8px,-4px) rotate(7deg) }
+}
+@keyframes plead {
+  0% { transform:rotate(-24deg) }
+  91%,100% { transform:translateX(9px) rotate(-44deg) }
+  16%,36% { transform:translateX(9px) rotate(-35deg) scale(1.14) }
+  25%,44% { transform:translateX(10px) rotate(-62deg) scale(1.14) }
+  60%,81% { transform:translate(2px,-4px) rotate(-25deg) scale(1.42) }
+}
+#rays { opacity:0 }
+@keyframes flash {
+  0%,53% { opacity:0; transform:scale(.55) }
+  60% { opacity:1 }
+  74%,100% { opacity:0; transform:scale(1.4) }
+}
+
+.doom svg { overflow:visible; transform-origin:50% 90% }
+#support[open] .gaze { animation:follow-star 4.8s both }
+@keyframes follow-star {
+  0%,100% { transform:translate(0,0) }
+  14%,40% { transform:translateY(-1px) }
+  59%,72% { transform:translateY(2px) }
+  79% { transform:translate(-3px,1px) }
+  89% { transform:translate(-2px,2px) }
+}
+@keyframes arrive {
+  0% { transform:translateY(-24px) scale(.48) rotate(-16deg); opacity:0 }
+  45% { transform:scale(1.04,.88); opacity:1 }
+  70% { transform:translateY(-10px) scale(.98,1.04) rotate(4deg) }
+}
+#give-star .gold-star { transform-origin:12px 12px }
+#support .spark { position:absolute; pointer-events:none; background:#ffca32; border-radius:50%; box-shadow:0 0 6px #ffbd23 }
+@media (prefers-reduced-motion:reduce) {
+  #support[open] .doom #cape { animation:none }
 }
