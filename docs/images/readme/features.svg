@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="908" height="478" viewBox="0 0 908 478" font-family="Segoe UI, Arial, sans-serif">
+<style>
+
+.move{animation:slide 3s ease-in-out infinite alternate}
+.meter{animation:shrink 3s ease-in-out infinite alternate}
+.photo{animation:lift 3s ease-in-out infinite alternate}
+.ink{animation:draw 3s ease-in-out infinite alternate}
+@keyframes slide{0%,15%{transform:translateX(55px)}60%,100%{transform:translateX(-43px)}}
+@keyframes shrink{0%,20%{width:240px}65%,100%{width:93px}}
+@keyframes lift{0%,25%{transform:translate(-93px,0)}70%,100%{transform:translate(25px,-12px)}}
+@keyframes draw{0%,30%{stroke-dashoffset:360}85%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){.move,.meter,.photo,.ink{animation:none}}</style>
+<defs><g id="paper"><rect width="84" height="101" rx="9" fill="#fff" stroke="#cccbea" stroke-width="2"/><rect x="11" y="13" width="62" height="38" rx="4"/><path d="M13 65h57M13 76h41M13 87h49" stroke="#b9b9d5" stroke-width="4" stroke-linecap="round"/></g></defs><g transform="translate(0 0)"><rect width="448" height="233" rx="19" fill="#eeedff"/><use href="#paper" x="130" y="24" fill="#9487ff"/><g class="move"><use href="#paper" x="190" y="36" fill="#3bcdb3"/></g><g text-anchor="middle"><text x="224" y="174" font-size="27" fill="#191834" font-weight="700">Merge PDFs</text><text x="224" y="207" font-size="20" fill="#3d3c58" font-weight="400">Pick page ranges and combine files.</text></g></g>
+<g transform="translate(460 0)"><rect width="448" height="233" rx="19" fill="#dff9f3"/><g transform="translate(100 32)"><rect width="240" height="28" rx="9" fill="#9c91fc"/><rect y="51" width="240" height="28" rx="9" fill="#ffffff"/><rect class="meter" y="51" width="93" height="28" rx="9" fill="#169d89"/><path d="M-27 10v55m-10-10 10 10 10-10" stroke="#205c60" fill="none" stroke-width="4"/></g><g text-anchor="middle"><text x="224" y="174" font-size="27" fill="#191834" font-weight="700">Compress a PDF</text><text x="224" y="207" font-size="20" fill="#3d3c58" font-weight="400">Set a target size or lower image quality.</text></g></g>
+<g transform="translate(0 245)"><rect width="448" height="233" rx="19" fill="#fff0e6"/><use href="#paper" x="120" y="22" fill="#eeeef8"/><g class="photo"><rect x="222" y="35" width="105" height="75" rx="8" fill="#ffad81" stroke="white" stroke-width="5"/><circle cx="296" cy="57" r="13" fill="#fff1ca"/><path d="M225 100l30-37 24 24 16-12 29 27v5h-99Z" fill="#af405f"/></g><g text-anchor="middle"><text x="224" y="174" font-size="27" fill="#191834" font-weight="700">Export images</text><text x="224" y="207" font-size="20" fill="#3d3c58" font-weight="400">Save a picture or render a whole page.</text></g></g>
+<g transform="translate(460 245)"><rect width="448" height="233" rx="19" fill="#eeedff"/><rect x="111" y="21" width="218" height="112" rx="10" fill="white"/><path d="M132 42h78m-78 12h122m-122 59h173" stroke="#c8c7e1" stroke-width="4"/><path class="ink" d="M140 104Q203 37 184 78T204 89Q201 114 227 84Q216 108 247 92T297 91" stroke="#5b41d6" stroke-width="5" stroke-linecap="round" stroke-dasharray="360" fill="none"/><g text-anchor="middle"><text x="224" y="174" font-size="27" fill="#191834" font-weight="700">Sign a PDF</text><text x="224" y="207" font-size="20" fill="#3d3c58" font-weight="400">Place a signature image on a form.</text></g></g>
+
+</svg>
