@@ -10,20 +10,21 @@
   <a href="LICENSE"><img src="docs/images/readme/nav-mit.svg" width="98" alt="MIT license"></a>
 </p>
 
-**RustPDF** brings 30 PDF tools to Windows, Android and Linux. Read, organize and export documents offline, without an account or upload.
+**RustPDF** brings 30 PDF tools to Windows, macOS, Android and Linux. Read, organize and export documents offline, without an account or upload.
 
 ## Download
 
 <p align="center">
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="32%" alt="Download Windows x64   /   v0.3.6 Installer · EXE"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><img src="docs/images/readme/android.svg" width="32%" alt="Download Android 8+   /   v0.6.1 Universal APK"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="32%" alt="Download Linux Ubuntu 24.04 x64   /   v0.2.0 Archive · TAR.GZ"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="24%" alt="Download Windows x64   /   v0.3.6 Installer · EXE"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg"><img src="docs/images/readme/macos.svg" width="24%" alt="Download macOS v0.3.6 for Apple Silicon and Intel (DMG)"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><img src="docs/images/readme/android.svg" width="24%" alt="Download Android 8+   /   v0.6.1 Universal APK"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.2.0/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="24%" alt="Download Linux Ubuntu 24.04 x64   /   v0.2.0 Archive · TAR.GZ"></a>
 </p>
 
 <details>
 <summary><strong>More downloads and installation guides</strong></summary>
 
-[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.6) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.6/RustPDF-0.3.6-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.6) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [macOS setup](#macos-setup) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
 
 **New in Windows v0.3.6**
 
@@ -31,6 +32,10 @@ Drag a signature image into place in **Sign PDF** and resize it using the corner
 
 - **Windows** — The installer adds Start Menu shortcuts and offers PDF integration. Choose the standalone executable to skip installation. The desktop binaries are unsigned, so Windows may show a publisher warning.
 - **Android** — Open the signed APK and confirm installation. The same package works on ARM and x86 devices.
+
+### macOS setup
+
+[Download the universal DMG](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/RustPDF-macOS-universal.dmg) for Apple Silicon and Intel (macOS 11+). [Verify its SHA-256](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/macos-v0.3.6/SHA256SUMS.txt), open the disk image and drag RustPDF to Applications. This build is ad hoc signed and not notarized. If macOS blocks it, use **System Settings → Privacy & Security → Open Anyway** only after verifying the download.
 
 ### Linux setup
 
@@ -211,7 +216,7 @@ For an installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and 
 <details>
 <summary>Linux · build and test</summary>
 
-Install [Rust](https://rustup.rs/) and the dependencies listed under [Linux setup](#linux-setup). Poppler provides `pdftoppm` for previews, reading and image export.
+Install [Rust](https://rustup.rs/) and the dependencies listed under [macOS setup](#macos-setup) · [Linux setup](#linux-setup). Poppler provides `pdftoppm` for previews, reading and image export.
 
 ```sh
 git clone https://github.com/badgujarkunal93-blip/rustpdf.git
