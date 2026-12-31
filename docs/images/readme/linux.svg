@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="186" viewBox="0 0 300 186" font-family="Segoe UI, Arial, sans-serif">
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#161630"/><stop offset="1" stop-color="#302d60"/></linearGradient></defs>
+<rect width="300" height="186" rx="20" fill="url(#g)"/>
+<g fill="#ffbc94" transform="translate(22 27)"><rect y="2" width="36" height="30" rx="6"/><path d="M7 10l7 7-7 7M18 24h10" stroke="#181837" stroke-width="3" fill="none"/></g>
+<text x="72" y="55" font-size="29" fill="white" font-weight="600">Linux</text>
+<text x="22" y="94" font-size="17" fill="#deddfb" font-weight="400">Ubuntu 24.04 x64   /   v0.2.0</text>
+<rect x="18" y="116" width="264" height="52" rx="12" fill="#ffbc94"/>
+<text x="34" y="149" font-size="19" fill="#171731" font-weight="700">Archive · TAR.GZ</text>
+<path d="M253 130v17m-8-8 8 8 8-8m-18 15h20" stroke="#171731" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+</svg>
