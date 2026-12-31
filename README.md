@@ -216,7 +216,7 @@ For an installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and 
 <details>
 <summary>Linux · build and test</summary>
 
-Install [Rust](https://rustup.rs/) and the dependencies listed under [macOS setup](#macos-setup) · [Linux setup](#linux-setup). Poppler provides `pdftoppm` for previews, reading and image export.
+Install [Rust](https://rustup.rs/) and the dependencies listed under [Linux setup](#linux-setup). Poppler provides `pdftoppm` for previews, reading and image export.
 
 ```sh
 git clone https://github.com/badgujarkunal93-blip/rustpdf.git
