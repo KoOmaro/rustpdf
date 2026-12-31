@@ -62,15 +62,17 @@ function showSetup() {
 showSetup();
 window.addEventListener('hashchange', showSetup);
 document.querySelector('a[href="#linux-setup"]').addEventListener('click', () => { setup.open = true; });
+const windowsTag = document.querySelector('[data-kind="installer"]').href.split('/download/')[1].split('/')[0];
 let lookup;
 let checked = 0;
 function refresh() {
   if (lookup && Date.now() - checked < 60000) return lookup;
   checked = Date.now();
-  lookup = github('/releases/tags/v0.3.3').catch(() => null).then(release => {
-    document.querySelector('#version').textContent = 'Windows v0.3.3';
+  lookup = github('/releases/tags/' + windowsTag).catch(() => null).then(release => {
+    document.querySelector('#version').textContent = 'Windows ' + windowsTag;
     for (const link of links) {
       const kind = link.dataset.kind;
+      if (kind === 'linux') continue;
       const file = release?.assets.find(a => a.state === 'uploaded' && formats[kind][1].test(a.name));
       if (!file) continue;
       link.href = file.browser_download_url;
