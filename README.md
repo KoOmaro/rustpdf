@@ -68,24 +68,29 @@ sha256sum RustPDF-linux-x64.tar.gz
 
 ## Inside RustPDF
 
-[![Desktop organizer with Blue ridge moved from page 3 to page 2 and a full-page preview](docs/images/organize.png)](docs/images/organize.png)
+| PDF viewer | Text editor |
+| :---: | :---: |
+| [![Garden Guide in the light viewer with tab navigation and zoom controls](docs/images/windows/view-light.png)](docs/images/windows/view-light.png) | [![Garden Guide heading selected in the dark editor with resize handles and font controls](docs/images/windows/editor-dark.png)](docs/images/windows/editor-dark.png) |
+| Switch tabs, search and zoom. | Move and resize text, then export a copy. |
 
 | Read on Android | Jump to a page | Find a tool |
 | :---: | :---: | :---: |
 | [![Android reader](android/screenshots/reader.png)](android/screenshots/reader.png) | [![Android page thumbnails](android/screenshots/pages.png)](android/screenshots/pages.png) | [![Android tool search](android/screenshots/tools.png)](android/screenshots/tools.png) |
 
 <details>
-<summary>More desktop screenshots · v0.2.0</summary>
+<summary>More desktop screenshots</summary>
 
-| View PDF | PDF to Images |
+| Viewer in dark mode | Editor in light mode |
 | --- | --- |
-| [![Alpine Trails in the PDF viewer](docs/images/view.png)](docs/images/view.png) | [![Page preview and PNG, JPG and DPI controls](docs/images/export.png)](docs/images/export.png) |
-| Browse the document and jump between sections. | Export pages as PNG or JPG on Windows and Linux. |
+| [![PDF viewer in dark mode](docs/images/windows/view-dark.png)](docs/images/windows/view-dark.png) | [![Text formatting toolbar in light mode](docs/images/windows/editor-light.png)](docs/images/windows/editor-light.png) |
 
-| Home | Compress PDF |
+| Home | Organize pages |
 | --- | --- |
-| [![Home with search and quick actions](docs/images/home.png)](docs/images/home.png) | [![PDF preview and compression controls](docs/images/compress.png)](docs/images/compress.png) |
-| Open a PDF or find a tool. | Choose a compression level or set a target size. |
+| [![Home with an open PDF tab and quick actions](docs/images/windows/home-light.png)](docs/images/windows/home-light.png) | [![Reordering pages in Garden Guide](docs/images/windows/organize-light.png)](docs/images/windows/organize-light.png) |
+
+| PDF to Images | Compress PDF |
+| --- | --- |
+| [![Image export settings and preview](docs/images/windows/export-light.png)](docs/images/windows/export-light.png) | [![Compression settings and preview](docs/images/windows/compress-light.png)](docs/images/windows/compress-light.png) |
 
 </details>
 
@@ -116,7 +121,7 @@ On desktop, press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search tools. Star a tool to
 
 ### Organize & split
 
-- **View PDF** - Read-only viewer for the active PDF with a table-of-contents and thumbnail sidebar, zoom, fit to width/page, view-only rotation, continuous scrolling, and full screen. Shortcuts: `+`/`-` zoom, `0` fit width, `F` toggle fit width/page, `F11` full screen, `Home`/`End` first/last page.
+- **View PDF** - Open documents in tabs, search, highlight and zoom. In Edit mode, select a text box to move, resize or reformat it, then export a new PDF.
 - **Organize PDFs** — Open a PDF from Home to preview it beside draggable thumbnails. Zoom in to compare text, rotate or delete pages, and undo or redo edits. **Save** (Ctrl+S) asks before replacing the original. **Save as copy** keeps the original unchanged.
 - **Merge PDF** — Combine files, reorder them, and enter page ranges for individual files.
 - **Split PDF** — Split by page ranges, every page, fixed page counts, approximate file size, or bookmarks.
