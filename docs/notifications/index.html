@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>RustPDF · Notifications</title>
+<link rel="icon" href="rustpdf.png">
+<link rel="stylesheet" href="style.css">
+<script src="api.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10l7 4 4 7zM10 14 21 3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-1z"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M18 3 8 8H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h4l10 5zM7 8v8M4 16l1 5h3l-1-5M21 10v4"/></symbol>
+<symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M5 19 19 5m-12 0h12v12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10A7 7 0 0 0 21 13z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V8a5 5 0 0 1 10 0v2M12 14v3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-.5-9.9A6.5 6.5 0 0 1 18 9a4.5 4.5 0 1 1 .5 9H6zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-windows" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+<symbol id="i-macos" viewBox="0 0 24 24"><path d="M4 4h16v13H4zM2 20h20"/></symbol>
+<symbol id="i-linux" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M12 1C6 1 8 7 6 10Q2 16 4 18L1 21l7 2 2-2h4l2 2 7-2-3-3q2-2-2-8C16 7 18 1 12 1ZM10 5a1 1.4 0 1 0 .01 2.8A1 1.4 0 0 0 10 5M14 5a1 1.4 0 1 0 .01 2.8A1 1.4 0 0 0 14 5M9 9l3-1 3 1-3 1.5zm0 2q3 2 6 0c4 6 2 9-3 9s-7-3-3-9Z"/></symbol>
+<symbol id="i-android" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M1 18a11 11 0 0 1 5.1-9.3L3.8 4.8l1.2-.7 2.4 4a11 11 0 0 1 9.2 0l2.4-4 1.2.7-2.3 3.9A11 11 0 0 1 23 18zM7 12a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 7 12zm10 0a1.2 1.2 0 1 0 .01 2.4A1.2 1.2 0 0 0 17 12z"/></symbol>
+</svg>
+
+<header><div class="wrap top">
+  <div class="brand"><img src="rustpdf.png" alt="" width="34" height="34"> RustPDF <span> / </span><small>Admin</small></div>
+  <div class="actions"><span id="permission">View only</span><button type="button" id="connect"><svg><use href="#i-lock"/></svg><span>Connect GitHub</span></button></div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Notifications</h1><p>Manage in-app announcements and check the latest releases.</p></div>
+    <button id="refresh"><svg><use href="#i-sync"/></svg>Refresh</button>
+  </div>
+  <div role="status" id="feedback" hidden></div>
+  <section aria-label="Current announcement" class="sheet status">
+    <div class="stamp"><svg><use href="#i-news"/></svg></div>
+    <div class="current"><span class="eyebrow" id="live">Announcement feed</span><h2 id="headline">Checking GitHub…</h2><p id="currentBody"></p><p id="currentMeta"></p></div>
+    <button id="withdraw" class="danger" hidden>Withdraw</button>
+  </section>
+  <div class="layout">
+    <form class="sheet compose" id="compose" novalidate autocomplete="off">
+      <div class="line"><h2>New announcement</h2><button class="link" id="reset" type="button">Reset</button></div>
+      <fieldset class="types"><legend class="sr">Choose a template</legend>
+        <label><input type="radio" name="kind" value="star" checked><span><svg><use href="#i-star"/></svg>Request a star</span></label>
+        <label><input type="radio" name="kind" value="app"><span><svg><use href="#i-app"/></svg>Promote an app</span></label>
+        <label><input type="radio" name="kind" value="custom"><span><svg><use href="#i-news"/></svg>Custom</span></label>
+      </fieldset>
+      <div class="field"><label for="title">Title</label><span id="titleCount"></span></div>
+      <input type="text" id="title" required aria-describedby="titleCount" placeholder="Give your announcement a title">
+      <div class="field"><label for="message">Message</label><span id="messageCount"></span></div>
+      <textarea id="message" rows="3" required aria-describedby="messageCount" placeholder="What should people know?"></textarea>
+      <div id="linkArea" hidden>
+        <div class="field"><label for="url">Destination URL</label><span id="urlHint">Optional</span></div>
+        <input type="url" id="url" placeholder="https://example.com/app" spellcheck="false" aria-describedby="urlHint">
+      </div>
+      <fieldset class="targets"><legend>Audience</legend>
+        <div class="audience"></div>
+      </fieldset>
+      <p class="fine">Only compatible apps with checks enabled can receive announcements. Older Windows versions show plain text.</p>
+      <div id="issue" role="alert" hidden></div>
+      <div class="publish"><span>Public on GitHub</span><button class="primary" id="review" type="submit"><svg><use href="#i-send"/></svg>Review &amp; publish</button></div>
+    </form>
+    <aside>
+      <section class="sheet demo">
+        <div class="line"><h2>Message preview</h2>
+          <div class="modes" aria-label="Preview appearance" role="group">
+            <button id="day" title="Light preview" aria-label="Light preview" aria-pressed="true"><svg><use href="#i-sun"/></svg></button>
+            <button id="night" title="Dark preview" aria-label="Dark preview" aria-pressed="false"><svg><use href="#i-moon"/></svg></button>
+          </div>
+        </div>
+        <div id="stage">
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="popup">
+            <div class="eyebrow"><img src="rustpdf.png" width="21" height="21" alt=""> RustPDF <span>·</span> News</div>
+            <h3 id="previewTitle"></h3>
+            <p id="previewText"></p>
+            <div class="previewActions"><span id="dismiss">Got it</span><span id="action"></span></div>
+          </div>
+        </div>
+      </section>
+      <section class="sheet releases">
+        <div class="line"><h2>Release notifications</h2><span class="badge"><svg><use href="#i-sync"/></svg>Automatic</span></div>
+        <p>Supported apps check for new releases when opened. No separate announcement is needed.</p>
+        <div id="versions"></div>
+        <a class="link" href="https://github.com/badgujarkunal93-blip/rustpdf/releases" target="_blank" rel="noopener noreferrer">View GitHub releases <svg><use href="#i-go"/></svg></a>
+      </section>
+    </aside>
+  </div>
+</main>
+<dialog id="auth" aria-labelledby="authTitle">
+  <div class="line"><h2 id="authTitle">Connect GitHub</h2><button class="plain" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Publishing requires write access to <b>badgujarkunal93-blip/rustpdf</b>.</p>
+  <ol>
+    <li><a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">Create a fine-grained token <svg><use href="#i-go"/></svg></a> with a short expiration.</li>
+    <li>Select only the <b>rustpdf</b> repository.</li>
+    <li>Set <b>Contents</b> to <b>Read and write</b>.</li>
+  </ol>
+  <form id="signIn" autocomplete="off">
+    <label for="token">GitHub token</label><input id="token" type="password" autocomplete="off" required placeholder="github_pat_…" spellcheck="false">
+    <p class="fine">Your token is sent only to the GitHub API and kept in memory until you disconnect or reload.</p>
+    <div id="authError" role="alert" hidden></div>
+    <button class="primary" id="authorize">Connect</button>
+  </form>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <div class="line"><h2 id="confirmTitle"></h2><button class="plain" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div id="summary"><h3></h3><p></p><span></span></div>
+  <p id="warning"></p>
+  <div class="actions"><button data-close>Cancel</button><button class="primary" id="commit"></button></div>
+</dialog>
+</body>
+</html>
