@@ -17,14 +17,16 @@
 <p align="center">
   <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-0.3.8-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="24%" alt="Download Windows x64   /   v0.3.8 Installer · EXE"></a>
   <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/RustPDF-macOS-universal.dmg"><img src="docs/images/readme/macos.svg" width="24%" alt="Download macOS v0.3.8 for Apple Silicon and Intel (DMG)"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.2/RustPDF-0.6.2-universal.apk"><img src="docs/images/readme/android.svg" width="24%" alt="Download Android 8+   /   v0.6.2 Universal APK"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.3/RustPDF-0.6.3-universal.apk"><img src="docs/images/readme/android.svg" width="24%" alt="Download Android 8+   /   v0.6.3 Universal APK"></a>
   <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="24%" alt="Download Linux Ubuntu 24.04 x64   /   v0.3.8 Archive · TAR.GZ"></a>
 </p>
 
 <details>
 <summary><strong>More downloads and installation guides</strong></summary>
 
-[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-0.3.8-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.8) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.2) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.2/android/README.md) · [macOS setup](#macos-setup) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-0.3.8-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.8) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.3) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.3/android/README.md) · [macOS setup](#macos-setup) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+
+**Android 0.6.3** adds PDF search, freehand highlighting and text editing. Save your changes to a new PDF.
 
 **New in RustPDF v0.3.8 for Windows, Linux and macOS**
 
@@ -47,7 +49,7 @@ sudo apt install poppler-utils libxkbcommon-x11-0 libgl1-mesa-dri libegl1 libgl1
 
 ### Verify your download
 
-Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.2/SHA256SUMS.txt) or [Linux and macOS](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/SHA256SUMS.txt).
+Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.3/SHA256SUMS.txt) or [Linux and macOS](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/SHA256SUMS.txt).
 
 <details>
 <summary>Show checksum commands for Windows and Linux</summary>
