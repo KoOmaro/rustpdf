@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' blob:; connect-src https://api.github.com; img-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>RustPDF · Owner sign-in</title>
+<link rel="icon" href="../images/rustpdf.png">
+<link rel="stylesheet" href="access.css">
+<script src="access.js" defer></script>
+</head>
+<body>
+<main>
+<img src="../images/rustpdf.png" alt="" width="46" height="46">
+<h1>RustPDF notifications</h1>
+<p>Sign in with the RustPDF owner account to manage announcements.</p>
+<form autocomplete="off">
+<label for="key">Fine-grained GitHub token</label>
+<input type="password" id="key" placeholder="github_pat_…" spellcheck="false" autocomplete="off" required>
+<p id="error" role="alert" hidden></p>
+<button type="submit">Open dashboard</button>
+</form>
+<details><summary>How do I sign in?</summary>
+<p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a short-lived token</a> for <b>badgujarkunal93-blip</b>. Select only <b>rustpdf</b> and <b>rustpdf-notifications</b>. Set <b>Contents</b> to <b>Read and write</b> and keep the default metadata permission.</p>
+<p>Your browser sends the token directly to GitHub’s API. Reload or sign out to clear this session.</p>
+</details>
+</main>
+</body>
+</html>
