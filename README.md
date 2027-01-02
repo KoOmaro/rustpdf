@@ -15,27 +15,27 @@
 ## Download
 
 <p align="center">
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.7/RustPDF-0.3.7-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="24%" alt="Download Windows x64   /   v0.3.7 Installer · EXE"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.7/RustPDF-macOS-universal.dmg"><img src="docs/images/readme/macos.svg" width="24%" alt="Download macOS v0.3.7 for Apple Silicon and Intel (DMG)"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/RustPDF-0.6.1-universal.apk"><img src="docs/images/readme/android.svg" width="24%" alt="Download Android 8+   /   v0.6.1 Universal APK"></a>
-  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.7/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="24%" alt="Download Linux Ubuntu 24.04 x64   /   v0.3.7 Archive · TAR.GZ"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-0.3.8-Setup-x64.exe"><img src="docs/images/readme/windows.svg" width="24%" alt="Download Windows x64   /   v0.3.8 Installer · EXE"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/RustPDF-macOS-universal.dmg"><img src="docs/images/readme/macos.svg" width="24%" alt="Download macOS v0.3.8 for Apple Silicon and Intel (DMG)"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.2/RustPDF-0.6.2-universal.apk"><img src="docs/images/readme/android.svg" width="24%" alt="Download Android 8+   /   v0.6.2 Universal APK"></a>
+  <a href="https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/RustPDF-linux-x64.tar.gz"><img src="docs/images/readme/linux.svg" width="24%" alt="Download Linux Ubuntu 24.04 x64   /   v0.3.8 Archive · TAR.GZ"></a>
 </p>
 
 <details>
 <summary><strong>More downloads and installation guides</strong></summary>
 
-[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.7/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.7/RustPDF-0.3.7-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.7) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.1) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.1/android/README.md) · [macOS setup](#macos-setup) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
+[Portable ZIP](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-windows-x64-portable.zip) · [Standalone EXE](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/RustPDF-0.3.8-Standalone-x64.exe) · [Windows release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/v0.3.8) · [Android release notes](https://github.com/badgujarkunal93-blip/rustpdf/releases/tag/android-v0.6.2) · [Android guide](https://github.com/badgujarkunal93-blip/rustpdf/blob/android-v0.6.2/android/README.md) · [macOS setup](#macos-setup) · [Linux setup](#linux-setup) · [All releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) · [Verify your download](#verify-your-download)
 
-**New in RustPDF v0.3.7 for Windows, Linux and macOS**
+**New in RustPDF v0.3.8 for Windows, Linux and macOS**
 
-Open several PDFs in tabs, switch between them without losing pending edits, and pinch to zoom on supported devices. Select and highlight text, or double-click a text box in Edit mode to change it. Export your edits to a new PDF.
+See when a newer release is available for your platform. Home also shows occasional announcements, GitHub star requests and app recommendations. You can turn announcements off while keeping update checks on.
 
 - **Windows** — The installer adds Start Menu shortcuts and offers PDF integration. Choose the standalone executable to skip installation. The desktop binaries are unsigned, so Windows may show a publisher warning.
 - **Android** — Open the signed APK and confirm installation. The same package works on ARM and x86 devices.
 
 ### macOS setup
 
-[Download the universal DMG](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.7/RustPDF-macOS-universal.dmg) for Apple Silicon and Intel (macOS 11+). [Verify its SHA-256](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.7/SHA256SUMS.txt), open the disk image and drag RustPDF to Applications. This build is ad hoc signed and not notarized. If macOS blocks it, use **System Settings → Privacy & Security → Open Anyway** only after verifying the download.
+[Download the universal DMG](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/RustPDF-macOS-universal.dmg) for Apple Silicon and Intel (macOS 11+). [Verify its SHA-256](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/SHA256SUMS.txt), open the disk image and drag RustPDF to Applications. This build is ad hoc signed and not notarized. If macOS blocks it, use **System Settings → Privacy & Security → Open Anyway** only after verifying the download.
 
 ### Linux setup
 
@@ -47,7 +47,7 @@ sudo apt install poppler-utils libxkbcommon-x11-0 libgl1-mesa-dri libegl1 libgl1
 
 ### Verify your download
 
-Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.7/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.1/SHA256SUMS.txt) or [Linux and macOS](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.7/SHA256SUMS.txt).
+Compare the SHA-256 hash of the file you downloaded with its entry in the checksum list for [Windows](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/v0.3.8/SHA256SUMS.txt), [Android](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/android-v0.6.2/SHA256SUMS.txt) or [Linux and macOS](https://github.com/badgujarkunal93-blip/rustpdf/releases/download/desktop-v0.3.8/SHA256SUMS.txt).
 
 <details>
 <summary>Show checksum commands for Windows and Linux</summary>
@@ -55,7 +55,7 @@ Compare the SHA-256 hash of the file you downloaded with its entry in the checks
 Run the matching command from your downloads folder.
 
 ```powershell
-Get-FileHash .\RustPDF-0.3.7-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\RustPDF-0.3.8-Setup-x64.exe -Algorithm SHA256
 ```
 
 ```sh
@@ -174,15 +174,15 @@ RustPDF processes PDFs on your device. On Android, choose local storage to work 
 | Platform | When RustPDF connects to GitHub |
 | --- | --- |
 | Windows | Checks for updates and announcements at startup and every 30 minutes while open. Change automatic installation or disable checks in **Settings → Privacy & About**. |
-| Android | Checks for updates. You can also open the project from **Home → Star RustPDF on GitHub**. |
-| Linux | The v0.3.7 archive has no automatic GitHub update check. Visit [Releases](https://github.com/badgujarkunal93-blip/rustpdf/releases) to check manually. |
+| Android | Checks for APK updates daily and announcements every 30 minutes on Home. You can turn these checks off separately. |
+| Linux and macOS | Check for releases and announcements on startup and every 30 minutes while open. Download updates manually from the release link. |
 
-**Windows 0.3.7 updates.** Installed x64 copies download updates in the background by default, verify the installer against GitHub’s SHA-256 digest and run Setup on exit. Windows may ask for administrator approval. Portable copies use manual downloads.
+**Windows 0.3.8 updates.** Installed x64 copies download updates in the background by default, verify the installer against GitHub’s SHA-256 digest and run Setup on exit. Windows may ask for administrator approval. Portable copies use manual downloads.
 
 <details>
 <summary>Announcements and optional star reminders</summary>
 
-On Windows, select **Got it** to dismiss an announcement. For the star prompt, **Already starred** dismisses it permanently on this device and **Remind me later** postpones it for a week. Android schedules a reminder only if you ask for one.
+On desktop, select **Got it** to dismiss an announcement. For the star prompt, **Already starred** dismisses it permanently on this device and **Remind me later** postpones it for a week. Android schedules a reminder only if you ask for one. Checks contact GitHub without sending PDF contents, file names or device identifiers. GitHub receives normal connection information such as your IP address.
 
 </details>
 
